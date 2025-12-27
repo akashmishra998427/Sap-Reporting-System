@@ -1,0 +1,228 @@
+﻿
+@{
+    ViewData["Title"] = "DashBoard";
+    Layout = "~/Views/Shared/_MasterLayout.cshtml";
+}
+<link href="~/css/DashboardCSS.css" rel="stylesheet" />
+
+<div class="main-container">
+    <div class="dashboard-card fade-in">
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">
+                <i class="fas fa-chart-line"></i>
+                Reports
+            </h1>
+        </div>
+
+        <div class="dashboard-body" style="max-height: 80vh; overflow-y: auto; overflow-x:hidden; padding-right: 10px;">
+            <div class="row g-4" id="reports-container">
+                <!-- Dynamic reports will load here -->
+            </div>
+        </div>
+    </div>
+</div>
+    <script>
+        // $(document).ready(function () {
+        //     $.ajax({
+        //     url: "/Admin/BindSAPMenu?EmployeeCode='" + localStorage.getItem("Code") + "'",
+        //         type: 'GET',
+        //         success: function (response) {
+        //             let data = JSON.parse(response);  
+        //             let grouped = {};
+
+        //             // Group by CategoryName
+        //             data.forEach(item => {
+        //                 if (!grouped[item.CategoryName]) {
+        //                     grouped[item.CategoryName] = [];
+        //                 }
+        //                 grouped[item.CategoryName].push(item);
+        //             });
+
+        //             let html = '';
+        //             let colors = [
+        //                 "gradient-primary", "gradient-secondary", "gradient-success",
+        //                 "gradient-warning", "gradient-info", "gradient-danger", "gradient-purple"
+        //             ];
+        //             let icons = [
+        //                 "fas fa-file-invoice-dollar", "fas fa-shipping-fast", "fas fa-mail-bulk",
+        //                 "fas fa-university", "fas fa-calendar-alt", "fa-solid fa-coins", "fas fa-boxes"
+        //             ];
+
+        //             let i = 0;
+        //             for (let category in grouped) {
+        //                 let cardId = "section-" + i;
+        //                 html += `
+        //                   <div class="col-lg-4 col-md-6">
+        //                       <div class="report-card">
+        //                           <div class="card-header-modern ${colors[i % colors.length]}" data-bs-toggle="collapse" data-bs-target="#${cardId}">
+        //                               <div class="header-content">
+        //                                   <i class="${icons[i % icons.length]} header-icon"></i>
+        //                                   <span>${category}</span>
+        //                               </div>
+        //                               <i class="fas fa-chevron-down chevron-icon"></i>
+        //                           </div>
+        //                           <div class="collapse show" id="${cardId}">
+        //                               <div class="card-body-modern">
+        //                                   <ul class="report-menu">`;
+
+        //                 grouped[category].forEach(report => {
+        //                     html += `
+        //                       <li class="report-menu-item">
+        //                           <a class="report-link" href="${report.ReportUrl}">
+        //                               <i class="fas fa-caret-right"></i>
+        //                               ${report.ReportName}
+        //                           </a>
+        //                       </li>`;
+        //                 });
+
+        //                 html += `       </ul>
+        //                               </div>
+        //                           </div>
+        //                       </div>
+        //                   </div>`;
+        //                 i++;
+        //             }
+
+        //             $("#reports-container").html(html);
+        //         },
+        //         error: function () {
+        //             $("#reports-container").html("<p class='text-danger'>Failed to load reports.</p>");
+        //         }
+        //     });
+
+        //     // Chevron rotation + animation
+        //     $(document).on("click", ".card-header-modern", function () {
+        //         const chevron = $(this).find(".chevron-icon");
+        //         const target = $($(this).data("bs-target"));
+        //         setTimeout(() => {
+        //             if (target.hasClass("show")) {
+        //                 chevron.removeClass("rotated");
+        //             } else {
+        //                 chevron.addClass("rotated");
+        //             }
+        //         }, 150);
+        //     });
+        // });
+
+
+            $(document).ready(function () {
+        $.ajax({
+            url: "/Admin/BindSAPMenu?EmployeeCode='" + localStorage.getItem("Code") + "'",
+            type: 'GET',
+            success: function (response) {
+                let data = JSON.parse(response);
+
+                // Find the Reports parent (ID = 865)
+                let reportsParent = data.find(item => item.ID === 865);
+
+                if (!reportsParent) {
+                    $("#reports-container").html("<p class='text-danger'>Reports section not found.</p>");
+                    return;
+                }
+
+                // Get all categories under Reports (items where Parent_Id = 865 and URL is null)
+                let categories = data.filter(item =>
+                    item.Parent_Id === reportsParent.ID && (item.URL === null || item.URL === "")
+                );
+
+                // Build the grouped structure
+                let grouped = {};
+
+                categories.forEach(category => {
+                    // Get all report links for this category
+                    let reports = data.filter(item =>
+                        item.Parent_Id === category.ID && item.URL !== null && item.URL !== ""
+                    );
+
+                    if (reports.length > 0) {
+                        grouped[category.Menu_Name] = {
+                            icon: category.IconName || "fas fa-folder",
+                            reports: reports
+                        };
+                    }
+                });
+
+                // Color and icon arrays
+                let colors = [
+                    "gradient-primary", "gradient-secondary", "gradient-success",
+                    "gradient-warning", "gradient-info", "gradient-danger", "gradient-purple"
+                ];
+
+                let defaultIcons = [
+                    "fas fa-file-invoice-dollar", "fas fa-shipping-fast", "fas fa-mail-bulk",
+                    "fas fa-university", "fas fa-calendar-alt", "fa-solid fa-coins", "fas fa-boxes"
+                ];
+
+                let html = '';
+                let i = 0;
+
+                for (let categoryName in grouped) {
+                    let cardId = "section-" + i;
+                    let categoryData = grouped[categoryName];
+
+                    // Use category icon if available, otherwise use default icon from array
+                    let headerIcon = categoryData.icon && categoryData.icon !== ""
+                        ? categoryData.icon
+                        : defaultIcons[i % defaultIcons.length];
+
+                    html += `
+                      <div class="col-lg-4 col-md-6">
+                          <div class="report-card">
+                              <div class="card-header-modern ${colors[i % colors.length]}" data-bs-toggle="collapse" data-bs-target="#${cardId}">
+                                  <div class="header-content">
+                                      <i class="${headerIcon} header-icon"></i>
+                                      <span>${categoryName}</span>
+                                  </div>
+                                  <i class="fas fa-chevron-down chevron-icon"></i>
+                              </div>
+                              <div class="collapse show" id="${cardId}">
+                                  <div class="card-body-modern">
+                                      <ul class="report-menu">`;
+
+                    categoryData.reports.forEach(report => {
+                        // Use report's icon if available, otherwise use default caret
+                        let reportIcon = report.IconName && report.IconName !== ""
+                            ? report.IconName
+                            : "fas fa-caret-right";
+
+                        html += `
+                          <li class="report-menu-item">
+                              <a class="report-link" href="${report.URL}">
+                                  <i class="${reportIcon}"></i>
+                                  ${report.Menu_Name}
+                              </a>
+                          </li>`;
+                    });
+
+                    html += `       </ul>
+                                  </div>
+                              </div>
+                          </div>
+                      </div>`;
+                    i++;
+                }
+
+                $("#reports-container").html(html);
+            },
+            error: function (xhr, status, error) {
+                console.error("Error loading reports:", error);
+                $("#reports-container").html("<p class='text-danger'>Failed to load reports.</p>");
+            }
+        });
+
+        // Chevron rotation + animation
+        $(document).on("click", ".card-header-modern", function () {
+            const chevron = $(this).find(".chevron-icon");
+            const target = $($(this).data("bs-target"));
+            setTimeout(() => {
+                if (target.hasClass("show")) {
+                    chevron.removeClass("rotated");
+                } else {
+                    chevron.addClass("rotated");
+                }
+            }, 150);
+        });
+    });
+
+    </script>
+

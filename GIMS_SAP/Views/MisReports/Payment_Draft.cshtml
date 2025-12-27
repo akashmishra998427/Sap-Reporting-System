@@ -1,0 +1,16 @@
+﻿
+@{
+    ViewData["Title"] = "Payment_Draft";
+    Layout = "~/Views/Shared/_MasterLayout.cshtml";
+}
+
+@await Html.PartialAsync("~/Views/Shared/Reports/_MisReportdPartialView.cshtml")
+<script>
+    $('.lblReportname').text('Payment Draft Report');
+        
+    if($('.lblReportname').text() == "Payment Draft Report")
+    {
+       $('#CardCode').hide();
+       $('#GroupName').hide();
+    }
+</script>

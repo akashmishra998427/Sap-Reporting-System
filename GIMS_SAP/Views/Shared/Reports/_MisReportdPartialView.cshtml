@@ -1,0 +1,360 @@
+﻿<link href="~/css/RecivablePartialView.css" rel="stylesheet" />
+<div class="container-fluid">
+	<div class="card shadow-lg">
+		<!--Header-->
+		<div class="card-header bg-light text-black" style="min-height:50px;">
+			<div class="col-12 col-sm-12  " style="font-size: 17px;">
+				<b><label class="lblReportname"></label></b>
+			</div>
+		</div>
+		<!--Body-->
+		<div class="card-body">
+			<div class="row g-3 rptConatiner">
+
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2" id="UserSign">
+					<label class="form-label" style="font-size: 15px;"><b>User Sign</b></label>
+					<select class="form-control" id="ddlUserSign" style="height:37px;">
+						<option value="0">--Please Select--</option>
+					</select>
+				</div>
+				
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2" id="ObjType">
+					<label class="form-label" style="font-size: 15px;"><b>ObjType</b></label>
+					<select class="form-control" id="ddlObjType" style="height:37px;">
+						<option value="0">--Please Select--</option>
+					</select>
+				</div>
+				
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2" id="CardCode">
+					<label class="form-label" style="font-size: 15px;"><b>Card Name</b></label>
+					<select class="form-control" id="ddlCardCOde" style="height:37px;">
+						<option value="0">--Please Select--</option>
+					</select>
+				</div>
+				
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2 d-none" id="CardName">
+					<label class="form-label" style="font-size: 15px;"><b>Card Name</b></label>
+					<select class="form-control" id="ddlCardName" style="height:37px;" onchange="BindGroupdName()">
+						<option value="0">--Please Select--</option>
+					</select>
+				</div>
+				
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2" id="GroupName">
+					<label class="form-label" style="font-size: 15px;"><b>Group Name</b></label>
+					<select class="form-control" id="ddlGroupName" style="height:37px;">
+						<option value="0">--Please Select--</option>
+					</select>
+				</div>
+
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2" id="FromDate">
+					<label class="form-label" style="font-size: 15px;"><b>From Date</b></label>
+					<input type="date" id="txtFromdate" class="form-control" />
+				</div>
+				
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2" id="ToDate">
+					<label class="form-label" style="font-size: 15px;"><b>To Date</b></label>
+					<input type="date" id="txtTodate" class="form-control" />
+				</div>
+
+				
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2 d-none" id="Type">
+					<label class="form-label" style="font-size: 15px;"><b>Type</b></label>
+					<select class="form-control" id="ddlType" style="height:37px;" onchange="BindAccountName()">
+						<option value="0" selected>--Please Type--</option>
+						<option value="1">1</option>
+						<option value="2">2</option>
+						<option value="3">3</option>
+						<option value="4">4</option>
+						<option value="5">5</option>
+					</select>
+				</div>
+
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2 d-none" id="AccountName">
+					<label class="form-label" style="font-size: 15px;"><b>Account</b></label>
+					<select class="form-control" id="ddlAccount" style="height:37px;">
+						<option value="0">--Please Select Account--</option>
+					</select>
+				</div>
+
+
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2 d-none" id="ItmsGrpNam">
+					<label class="form-label" style="font-size: 15px;"><b>Items Group Name</b></label>
+					<select class="form-control" id="ddlItmsGrpNam" style="height:37px;">
+						<option value="0">--Please Select ItmsGrpNam--</option>
+					</select>
+				</div>
+
+			</div>
+		</div>
+
+		<div class="card-footer bg-light text-black">
+			<div class="col-12 text-end pb-3">
+				@* <a type="button" class="btn btn-gradient-success btn-rounded btn-sm" id="btnView" onclick="GetreportFromTodateAndBranchWise()" href="#">
+					View <i class="fa fa-eye"></i>
+				</a> *@
+				<button type="button" class=" btn btn-gradient-primary btn-rounded btn-sm" id="BtnExport">
+					Export <i class="fas fa-file-export"></i>
+				</button>
+			</div>
+		</div>
+		<!-- Loader Overlay -->
+		<div id="globalLoader" class="d-none">
+			<div class="spinner-container">
+				<div class="spinner-border text-primary" role="status"></div>
+				<span class="loader-text">Please wait...</span>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	let $BtnExport = $('#BtnExport')
+	$(document).ready(function(){
+		$('#ddlObjType').select2();
+		$('#ddlUserSign').select2();
+		$('#ddlCardName').select2();
+		$('#ddlCardCOde').select2();
+		$('#ddlGroupName').select2();
+		$('#ddlAccount').select2();
+		$('#ddlItmsGrpNam').select2();
+		$('#ddlCardName').select2();
+		BindGroupdName();
+		BindObjType();
+		BindUserSign(); 
+		BindAccountName();
+		BindddlItmsGrpNam();
+		BindCardname();
+		GetCurrentMonthFirstdateAndLastdate('txtFromdate','txtTodate');
+	})
+	 
+	function BindObjType() {
+		var ReportTitle = $('.lblReportname').text().trim();
+
+		let Action = "";
+		if (ReportTitle === "Payment Draft Report") {
+			Action = "Payment";
+		}
+		if (ReportTitle === "Document Drafts Report") {
+			Action = "Document";
+		}
+
+		$.ajax({
+			url: "/CompanyMasters/BindObjectType",
+			type: "GET",
+			dataType: "json",
+			data: { Actions: Action },    
+			success: function(response) {
+				$('#ddlObjType').empty();
+
+				var Options = '<option value="0">--Select ObjType--</option>';
+
+				$.each(response, function(i, v) {
+					Options += '<option value="'+ v.ObjType +'">'+ v.ObjType +'</option>';
+				});
+
+				$('#ddlObjType').append(Options);
+ 
+				$('#ddlObjType').val("0").trigger('change');
+			},
+			error: function(xhr, status, error) {
+				console.error("Error fetching data:", error);
+			}
+		});
+	}
+
+	function BindUserSign(){
+		$.ajax({
+			url: "/CompanyMasters/UserSignMis",
+			type: "GET",
+			dataType: "json",
+			success: function(response) {
+				$('#ddlUserSign').empty();
+				var Options = '<option value="0">--Select UserSign--</option>';
+				$.each(response, function(i, v){
+					Options += '<option value="'+ v.UserSign +'">'+ v.U_NAME +'</option>';
+				});
+				$('#ddlUserSign').append(Options);
+				$('#ddlUserSign').val("0").trigger('change');
+			},
+			error: function(xhr, status, error) {
+				console.error("Error fetching data:", error);
+			}
+		});
+	}
+	 
+	function BindGroupdName(){
+		$('#ddlGroupName').empty()
+		let CardName = $('#ddlCardName').val()
+		$.ajax({
+			url: "/CompanyMasters/BindGroupdName",
+			type: "GET",
+			dataType: "Json",
+			data:{CardName:CardName},
+			success: function(response) {
+ 				var Options2 = '';
+				$.each(response,function(i,v){
+					Options2 += '<option value="'+ v.ItmsGrpNam +'">'+ v.ItmsGrpNam +'</option>';
+				}); 
+				$('#ddlGroupName').append(Options2);
+				$('#ddlGroupName').val("0");
+			},
+			error: function(xhr, status, error) {
+				console.error("Error fetching data:", error);
+			}
+		});
+	}
+	
+	function BindCardname(){
+		$.ajax({
+			url: "/CompanyMasters/BindCardName",
+			type: "GET",
+			dataType: "Json",
+			success: function(response) {
+ 				var Options2 = '';
+				$.each(response,function(i,v){
+					Options2 += '<option value="'+ v.CardName +'">'+ v.CardName +'</option>';
+				});
+
+				$('#ddlCardName').append(Options2);
+				$('#ddlCardName').val("0");
+			},
+			error: function(xhr, status, error) {
+				console.error("Error fetching data:", error);
+			}
+		});
+	}
+
+	function BindAccountName() {
+		debugger
+		let Type = $('#ddlType').val();
+		$.ajax({
+			url: "/CompanyMasters/CardCodeAndGroupName",
+			type: "GET",
+			dataType: "json",
+			data:{Levels:Type},
+			success: function(response) {
+				$('#ddlAccount').empty();
+				var Options = '<option value="0">--Select Account--</option>';
+				$.each(response, function(i, v) {
+					Options += '<option value="' + v.CardCode + '">' + v.CardCode + '</option>';
+				});
+				$('#ddlAccount').append(Options);
+				$('#ddlAccount').val("0").trigger("change");
+				$('#ddlCardCOde').append(Options);
+				$('#ddlCardCOde').val("0");
+			},
+			error: function(xhr, status, error) {
+				console.error("Error fetching data:", error);
+			}
+		});
+	}
+
+	function BindddlItmsGrpNam() {
+		$.ajax({
+			url: '/CompanyMasters/BindItemsGroupName',
+			type: 'GET',
+			dataType: 'json',
+			success: function (data) {
+				$('#ddlItmsGrpNam').empty();
+				let options = `<option value="0"> -- Select Item Group Name -- </option>`;
+				
+				$.each(data, function (i, v) {
+					options += `<option value="${v.ItmsGrpNam}">${v.ItmsGrpNam}</option>`;
+				});
+				
+				$('#ddlItmsGrpNam').append(options);
+				$('#ddlItmsGrpNam').val("0").trigger("change");
+			}
+		});
+	}
+	 
+	$BtnExport.on('click', function () {
+		debugger
+		var fromDate = $('#txtFromdate').val();
+		var toDate = $('#txtTodate').val();
+		var companyName = $('#ddlCompany option:selected').text().trim();
+		var Account = $('#ddlAccount option:selected').text().trim();
+		var Type = $('#ddlType option:selected').text().trim();
+        let ItmsGrpNam = $('#ItmsGrpNam option:selected').text().trim();
+
+		var UserSign = $('#ddlUserSign option:selected').val()?.trim();
+		var ObjType = $('#ddlObjType option:selected').text().trim();
+		var Cardname = $('#ddlCardName option:selected').text().trim();
+		
+		var CardCode = $('#ddlCardCOde option:selected').val()?.trim();
+		var GroupName = $('#ddlGroupName option:selected').text().trim();
+		var ReportTitle = $('.lblReportname').text().trim();
+
+		if(ReportTitle == "Payment Draft Report"){
+			UserSign = $('#ddlUserSign option:selected').text()?.trim();
+		}
+
+		console.log(UserSign)
+		if (!fromDate || !toDate || companyName === "0") {
+			AlertSwal("All Field Required !!", "error");
+			return;
+		}
+
+		if (UserSign =="0"&&UserSign == ""&& UserSign == undefined) {
+			AlertSwal("Please select UserSign and CardName!!", "error");
+			return;
+		}
+
+		let Action = "";
+		if(ReportTitle == "Payment Draft Report")
+		{
+			Action = "Payment";
+		}
+		if(ReportTitle == "Document Drafts Report")
+		{
+			Action = "Document"
+		}
+
+		showLoader()
+
+		const Payload = {
+			Fromdate: fromDate,
+			Todate: toDate,
+			Companyname: companyName,
+			ReportName: ReportTitle,
+			ObjType: ObjType || '',
+			UserSign: UserSign || '',
+			CardCode: CardCode || '',
+			GroupName: GroupName || '',
+			Account: Account || '',
+			Type:Type || '',
+			ItmsGrpNam:ItmsGrpNam || '',
+			CardName:Cardname || ''
+		};
+
+		$.ajax({
+			url: '/Reports/DownloadToExcel',
+			type: 'POST',
+			data: JSON.stringify(Payload),
+			contentType: 'application/json',
+			xhrFields: {
+				responseType: 'blob'
+			},
+			success: function (blob) {
+				let link = document.createElement('a');
+				link.href = window.URL.createObjectURL(blob);
+				link.download = `${ReportTitle}.xlsx`;
+				link.click();
+			},
+			error: function (xhr, status, error) {
+				console.error("Download failed", error);
+			},
+			complete: function () {
+				hideLoader()
+			}
+		});
+	});
+	
+	function showLoader() {
+		$('#globalLoader').removeClass('d-none');
+	}
+
+	function hideLoader() {
+		$('#globalLoader').addClass('d-none');
+	}
+</script>

@@ -1,0 +1,103 @@
+﻿@{
+	ViewData["Title"] = "Login";
+	Layout = "~/Views/Shared/_BlankLayout.cshtml";
+}
+@inject IConfiguration Configuration
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+<style>
+	body {
+		background-color: rgb(0 151 215 / 0.63);
+	}
+
+	.login-container {
+		max-width: 400px;
+		margin: 100px auto;
+		margin-top: 20%;
+		padding: 30px;
+		border-radius: 8px;
+		box-shadow: 0 5px 9px rgba(0, 0, 0, 1);
+	}
+
+	.btn-custom {
+		background-color: #0097d7;
+		color: white;
+		font-weight: 500;
+	}
+
+	.btn-custom:hover {
+		background-color: #0A4057;
+		color: white;
+		font-weight: 500;
+	}
+</style>
+
+<div class="container">
+	<div class="login-container bg-white " id="login">
+		<div class="pb-3 text-center">
+			<h2 class="text-primary ">Login</h2>
+		</div>
+		<form action="#" method="POST">
+			<div class="pb-3">
+				<label for="empCode" class="form-label text-dark"><b>Employee Code</b></label>
+				<input type="text" id="txtUsername" class="form-control" placeholder="Enter your employee code" required>
+			</div>
+			<div class="pb-3">
+				<label for="Password" class="form-label text-dark"><b>Password</b></label>
+				<input type="password" id="txtpassword" class="form-control" placeholder="Enter your password" required>
+			</div>
+			<div id="errorMessage" class="text-danger text-center mb-2" style="display: none;"></div>
+			<div class="form-group">
+				<input type="button" class="btn btn-custom w-100" id="btnLoginBtn" value="Login" onclick="CheckLogin()" />
+			</div>
+		</form>
+	</div>
+</div>
+
+<script>
+	var apiBaseUrl = '@Configuration["Apisettings:coreApi"]';
+	$(document).ready(function(){
+		localStorage.removeItem('authToken');
+		sessionStorage.removeItem('UserName');
+		sessionStorage.removeItem('UserRole');
+	})
+
+	function CheckLogin() {
+		debugger
+		var userCode = $("#txtUsername").val().trim();
+		var password = $("#txtpassword").val().trim();
+		if (userCode === "") {
+			AlertSwal("Please Enter Your UserName !!","error")
+			return;
+		}
+		else if(password === ""){
+			AlertSwal("Please Enter Your Password !!","error")
+			return;
+		}
+
+ 		$.ajax({
+			url: `/Auth/GetLogin?EmployeeCode=${userCode}&Password=${encodeURIComponent(password)}`,
+			type: "POST",
+			contentType: "application/json",
+			dataType: "JSON",
+			success: function (res) {
+				localStorage.setItem("authToken", res.token);
+				sessionStorage.setItem("UserName", res.userName);
+				sessionStorage.setItem("UserRole", res.userRole);
+				localStorage.setItem("Code",userCode);
+				window.location.href = "/Admin/DashBoard";
+			},
+			error: function (xhr, status, error) {
+				AlertSwal("Login failed!", "error");
+				if ($('#errorMessage').length > 0) {
+					$('#errorMessage').css("display", "block");
+					setTimeout(() => {
+						$('#errorMessage').css("display", "none");
+					}, 1000);
+				} else {
+					console.warn('Error message element #errorMessage not found!');
+				}
+			}
+		});
+	}
+</script>

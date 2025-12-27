@@ -1,0 +1,562 @@
+﻿@{
+    ViewData["Title"] = "Transfer_Status";
+    Layout = "~/Views/Shared/_MasterLayout.cshtml";
+}
+<link href="~/css/Transaction_StatusCss.css" rel="stylesheet" />
+
+<div class="form-container">
+    <div class="status-card">
+        <div class="card-header-custom">
+            <i class="fas fa-exchange-alt"></i>
+            Transaction Status
+        </div>
+        <div class="card-body-custom">
+            <div class="row mb-4">
+                <div class="col-2">
+                    <label class="form-label-custom">
+                        <i class="fas fa-list"></i>Type
+                    </label>
+                    <select id="ddlType" class="form-control-custom" onchange="BindMessageData()"> </select>
+                </div>
+
+                <div class="col-2">
+                    <label class="form-label-custom">
+                         Status
+                    </label>
+                    <select id="ddlStatus" class="form-control-custom">
+                        <option value="0">Select Status</option>
+                        <option value="1">Pending Transfer</option>
+                        <option value="2" selected>Complete</option>
+                        <option value="3">Failed Transfer</option>
+                        <option value="5">Pending Update</option>
+                    </select>
+                </div>
+
+                <div class="col-2 dateOptions">
+                    <label class="form-label-custom">
+                         From Date
+                    </label>
+                    <input type="date" id="txtFromDate" class="form-control-custom" placeholder="dd-mm-yyyy" />
+                </div>
+
+                <div class="col-2 dateOptions">
+                    <label class="form-label-custom">
+                         To Date
+                    </label>
+                    <input type="date" id="txtToDate" class="form-control-custom" placeholder="dd-mm-yyyy" />
+                </div>
+
+                <div class="col-2">
+                    <label class="form-label-custom">
+                         Message
+                    </label>
+                    <select id="ddlMsg" class="form-control-custom">
+                    </select>
+                </div>
+
+                <div class="col-2" id="buttons" style="display:flex; justify-content:end; gap:5px">
+                    <button type="button" class="btn-search" id="btnFilter" style="margin-top: 21px;">
+                        <i class="fa-solid fa-street-view"></i>
+                        View
+                    </button>
+
+                    <button type="button" class="btn btn-success rounded" id="btnExport" style="margin-top: 21px;">
+                        <i class="fas fa-file-export"></i>
+                        Export
+                    </button>
+                </div>
+            </div>
+
+            <div id="tblContainer" style="height:560px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 5px;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var $btnFilter = $('#btnFilter');
+    var $btnExport = $('#btnExport');
+    var currentPage = 1;
+    var pageSize = 1000;
+    var totalPages = 0;
+    var totalRecords = 0;
+    var currentSort = { column: '', direction: 'ASC' };
+    var searchTimeout;
+
+    const ddlOptions = [
+        { value: "Sap_PurchaseOrder", text: "SAP Purchase Order" },
+        { value: "Sap_GrnPO", text: "SAP GRN PO" },
+        { value: "Sap_AR_Invoice", text: "AR Invoice" },
+        { value: "Sap_Business_Partner", text: "Business Partner" },
+        { value: "SAP_PaymentDrafts", text: "Payment Drafts" },
+        { value: "Sap_AR_CreditMemo_Draft", text: "AR Credit Memo Draft" },
+        { value: "Sap_AR_Invoice_EBRC", text: "AR Invoice EBRC" },
+        { value: "SAP_BOE", text: "BOE" },
+        { value: "Sap_Goods_Issue", text: "Goods Issue" },
+        { value: "Sap_Goods_Issue_Prod", text: "Goods Issue Prod" },
+        { value: "Sap_Goods_Receipt", text: "Goods Receipt" },
+        { value: "Sap_Goods_Receipt_Prod", text: "Goods Receipt Prod" },
+        { value: "Sap_Hedge", text: "Hedge" },
+        { value: "SAP_Hsn_Master", text: "HSN Master" },
+        { value: "SAP_IncomingDrafts", text: "Incoming Drafts" },
+        { value: "Sap_Inventory_Transfer", text: "Inventory Transfer" },
+        { value: "Sap_Inventory_Transfer_Prod", text: "Inventory Transfer Prod" },
+        { value: "Sap_Item_Master", text: "Item Master" },
+        { value: "Sap_Journal_Entry", text: "Journal Entry" },
+        { value: "Sap_Journal_Entry_PCFC", text: "Journal Entry PCFC" },
+        { value: "Sap_Sales_Order_Doc", text: "Sales Order Doc" }
+    ];
+
+    $(document).ready(function(){
+        BindTypes()
+        BindMessageData();
+        setDefaultDates();
+      
+        $("#ddlType").select2();
+        var controlsHtml = `
+            <div class="search-pagination-controls" style="padding:5px; padding-top:0px">
+                <div style="display: flex; justify-content: end; align-items: center; flex-wrap: wrap; gap: 15px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                         <input type="text" id="txtSearch" placeholder="Search records..."
+                               style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 5px; width: 300px;" />
+                    </div>
+                </div>
+            </div>
+        `;
+        $('.row').after(controlsHtml);
+        var paginationHtml = `
+            <div id="paginationContainer" style="padding:5px; padding-top:10px; display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                    <div id="recordInfo" style="font-weight: 600; color: #495057;"></div>
+                    <div id="paginationControls" style="display: flex; align-items: center; gap: 8px;"></div>
+                </div>
+            </div>
+        `;
+        $('#tblContainer').after(paginationHtml);
+        $('#txtSearch').on('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(function() {
+                currentPage = 1;
+                loadData();
+            }, 500);
+        });
+        $('#btnClearSearch').on('click', function() {
+            $('#txtSearch').val('');
+            currentPage = 1;
+            loadData();
+        });
+        $('#ddlPageSize').on('change', function() {
+            pageSize = parseInt($(this).val());
+            currentPage = 1;
+            loadData();
+        });
+        setTimeout(function() {
+            loadData();
+        }, 100);
+    });
+     
+    function BindTypes() {
+        let options = "";   
+
+        ddlOptions.forEach(item => {
+            options += `<option value="${item.value}">${item.text}</option>`;
+        });
+         
+        $("#ddlType").append(options)
+    }
+
+    function BindMessageData() {
+        alert("Selected: " + $("#ddlType").val());
+    }
+
+    function setDefaultDates() {
+        var today = new Date();
+        var tenDaysAgo = new Date();
+        tenDaysAgo.setDate(today.getDate() - 10);
+        var todayStr = today.toISOString().split('T')[0];
+        var tenDaysAgoStr = tenDaysAgo.toISOString().split('T')[0];
+        $('#txtFromDate').val(tenDaysAgoStr);
+        $('#txtToDate').val(todayStr);
+    }
+
+    $btnFilter.on('click', function(){
+        currentPage = 1;
+        loadData();
+    });
+
+    function loadData() {
+        let Message = $('#ddlMsg').val();
+
+        $('#tblContainer').html('<div class="loading-container"><i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #667eea;"></i><br><br>Loading data...</div>');
+        $('#paginationContainer').hide();
+        const Payload = {
+            Type: $('#ddlType').val(),
+            FromDate: $('#txtFromDate').val(),
+            ToDate: $('#txtToDate').val(),
+            Status: $('#ddlStatus').val() === '0' ? '' : $('#ddlStatus').val(),
+            PageNumber: currentPage,
+            PageSize: pageSize,
+            SortColumn: currentSort.column,
+            SortDirection: currentSort.direction,
+            SearchValue: $('#txtSearch').val() || '',
+            Message:Message
+        };
+        if (Payload.Type == "0") {
+            alert("Please select a Type");
+            $('#tblContainer').html('');
+            return;
+        }
+        $.ajax({
+            url: '/Transaction_Status/GetTranscationDetails',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(Payload),
+            success: function(response) {
+                try {
+                    const result = JSON.parse(response);
+                    if (result.data && result.data.length > 0) {
+                        totalRecords = result.totalRecords;
+                        totalPages = result.totalPages;
+                        buildTable(result.data);
+                        buildPagination(result);
+                        $('#paginationContainer').show();
+                    } else {
+                        $('#tblContainer').html('<div class="no-data-container"><i class="fas fa-info-circle" style="font-size: 2rem; color: #17a2b8; margin-bottom: 10px;"></i><br>No data found for the selected criteria.</div>');
+                        $('#paginationContainer').hide();
+                    }
+                } catch (e) {
+                    console.error('Error parsing response:', e);
+                    $('#tblContainer').html('<div class="no-data-container"><i class="fas fa-exclamation-triangle" style="font-size: 2rem; color: #dc3545; margin-bottom: 10px;"></i><br>Error processing data.</div>');
+                    $('#paginationContainer').hide();
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('AJAX Error:', error);
+                let errorMessage = 'An error occurred while fetching data.';
+                if (xhr.status === 404) {
+                    errorMessage = 'Data Not Found';
+                } else if (xhr.responseText) {
+                    try {
+                        const errorObj = JSON.parse(xhr.responseText);
+                        errorMessage = errorObj.error || errorMessage;
+                    } catch(e) {
+                        errorMessage = xhr.responseText;
+                    }
+                }
+                $('#tblContainer').html('<div class="no-data-container"><i class="fas fa-exclamation-triangle" style="font-size: 2rem; color: #dc3545; margin-bottom: 10px;"></i><br>' + errorMessage + '</div>');
+                $('#paginationContainer').hide();
+            }
+        });
+    }
+
+    function buildTable(data) {
+        if (!data || data.length === 0) {
+            $('#tblContainer').html('<div class="no-data-container"><i class="fas fa-info-circle" style="font-size: 2rem; color: #17a2b8; margin-bottom: 10px;"></i><br>No data available.</div>');
+            return;
+        }
+
+        const allColumns = Object.keys(data[0]);
+        let columns = [];
+
+        const selectedStatus = $('#ddlStatus').val();
+
+        if (selectedStatus === '3') {
+
+            const priorityColumns = [];
+            const remainingColumns = [];
+
+            allColumns.forEach(function(column) {
+                const columnLower = column.toLowerCase();
+                if (columnLower.includes('status') && !columnLower.includes('date') && !columnLower.includes('msg') && !columnLower.includes('message')) {
+                    priorityColumns.push(column);
+                } else if (columnLower.includes('status') && (columnLower.includes('date') || columnLower.includes('dttm') || columnLower.includes('datetime'))) {
+                    priorityColumns.push(column);
+                } else if (columnLower.includes('status') && (columnLower.includes('msg') || columnLower.includes('message'))) {
+                    priorityColumns.push(column);
+                } else {
+                    remainingColumns.push(column);
+                }
+            });
+
+            const statusCol = priorityColumns.find(col => {
+                const colLower = col.toLowerCase();
+                return colLower.includes('status') && !colLower.includes('date') && !colLower.includes('msg') && !colLower.includes('message') && !colLower.includes('dttm') && !colLower.includes('datetime');
+            });
+            const statusDateCol = priorityColumns.find(col => {
+                const colLower = col.toLowerCase();
+                return colLower.includes('status') && (colLower.includes('date') || colLower.includes('dttm') || colLower.includes('datetime'));
+            });
+            const statusMsgCol = priorityColumns.find(col => {
+                const colLower = col.toLowerCase();
+                return colLower.includes('status') && (colLower.includes('msg') || colLower.includes('message'));
+            });
+
+            if (statusCol) columns.push(statusCol);
+            if (statusDateCol) columns.push(statusDateCol);
+            if (statusMsgCol) columns.push(statusMsgCol);
+            columns = columns.concat(remainingColumns);
+        } else {
+            columns = allColumns;
+        }
+
+        let tableHtml = '<table id="transactionTable" class="table table-striped table-bordered" style="margin-bottom: 0;">';
+        tableHtml += '<thead><tr>';
+
+        columns.forEach(function (column) {
+            const displayName = column.replace(/([A-Z])/g, ' $1').trim();
+            const sortClass = currentSort.column === column
+                ? (currentSort.direction === 'ASC' ? 'fa-sort-up' : 'fa-sort-down')
+                : 'fa-sort';
+            const activeClass = currentSort.column === column ? 'active-sort' : '';
+            const columnClass = column.toLowerCase() === 'comments' ? 'comment-column' : '';
+
+            tableHtml += `<th class="${activeClass} ${columnClass}" style="cursor: pointer; user-select: none;height:35px" onclick="sortTable('${column}')">
+                            ${displayName}
+                          </th>`;
+        });
+
+        tableHtml += '</tr></thead><tbody>';
+
+        data.forEach(function (row) {
+            tableHtml += '<tr>';
+            columns.forEach(function (column) {
+                let cellValue = row[column] || '';
+                const tdClass = column.toLowerCase() === 'comments' ? 'comment-column' : '';
+
+                if (column.toLowerCase().includes('date') && cellValue && cellValue !== '1900-01-01T00:00:00') {
+                    try {
+                        const date = new Date(cellValue);
+                        if (date.getFullYear() > 1900) {
+                            cellValue = date.toLocaleDateString('en-GB');
+                        } else {
+                            cellValue = '';
+                        }
+                    } catch (e) {}
+                }
+
+                if (column.toLowerCase().includes('status') && !column.toLowerCase().includes('date') && !column.toLowerCase().includes('msg') && !column.toLowerCase().includes('message') && !column.toLowerCase().includes('dttm') && !column.toLowerCase().includes('datetime')) {
+                    let statusClass = '';
+                    let displayValue = cellValue;
+                    switch (cellValue.toString().toLowerCase()) {
+                        case '1':
+                            displayValue = 'Pending Transfer';
+                            statusClass = 'badge badge-warning';
+                            break;
+                        case '2':
+                            displayValue = 'Complete';
+                            statusClass = 'badge badge-success';
+                            break;
+                        case '3':
+                            displayValue = 'Failed Transfer';
+                            statusClass = 'badge badge-danger';
+                            break;
+                        case '5':
+                            displayValue = 'Pending Update';
+                            statusClass = 'badge badge-info';
+                            break;
+                        case 'pending transfer':
+                            statusClass = 'badge badge-warning';
+                            break;
+                        case 'complete':
+                            statusClass = 'badge badge-success';
+                            break;
+                        case 'failed transfer':
+                            statusClass = 'badge badge-danger';
+                            break;
+                        case 'pending update':
+                            statusClass = 'badge badge-info';
+                            break;
+                        default:
+                            statusClass = '';
+                    }
+                    cellValue = `<span class="${statusClass}">${displayValue}</span>`;
+                }
+
+                if (typeof cellValue === 'number' && cellValue % 1 !== 0) {
+                    cellValue = parseFloat(cellValue).toFixed(2);
+                }
+
+                tableHtml += `<td class="${tdClass}">${cellValue || ''}</td>`;
+            });
+            tableHtml += '</tr>';
+        });
+
+        tableHtml += '</tbody></table>';
+        $('#tblContainer').html(tableHtml);
+    }
+
+    function buildPagination(result) {
+        const startRecord = ((currentPage - 1) * pageSize) + 1;
+        const endRecord = Math.min(currentPage * pageSize, totalRecords);
+        $('#recordInfo').html(`Showing ${startRecord} to ${endRecord} of ${totalRecords} entries`);
+        let paginationHtml = '';
+        paginationHtml += `<button onclick="changePage(${currentPage - 1})" ${!result.hasPreviousPage ? 'disabled' : ''}
+                          style="padding: 8px 12px; margin: 0 2px; background: #fff; border: 1px solid #dee2e6; border-radius: 4px; cursor: pointer;">
+                          <i class="fas fa-chevron-left"></i> Previous</button>`;
+        const startPage = Math.max(1, currentPage - 2);
+        const endPage = Math.min(totalPages, currentPage + 2);
+        if (startPage > 1) {
+            paginationHtml += `<button onclick="changePage(1)" style="padding: 8px 12px; margin: 0 2px; background: #fff; border: 1px solid #dee2e6; border-radius: 4px; cursor: pointer;">1</button>`;
+            if (startPage > 2) {
+                paginationHtml += `<span style="padding: 8px 4px;">...</span>`;
+            }
+        }
+        for (let i = startPage; i <= endPage; i++) {
+            const activeClass = i === currentPage ? 'background: #4b7098; color: white;' : 'background: #fff;';
+            paginationHtml += `<button onclick="changePage(${i})"
+                              style="padding: 8px 12px; margin: 0 2px; ${activeClass} border: 1px solid #dee2e6; border-radius: 4px; cursor: pointer;">${i}</button>`;
+        }
+        if (endPage < totalPages) {
+            if (endPage < totalPages - 1) {
+                paginationHtml += `<span style="padding: 8px 4px;">...</span>`;
+            }
+            paginationHtml += `<button onclick="changePage(${totalPages})" style="padding: 8px 12px; margin: 0 2px; background: #fff; border: 1px solid #dee2e6; border-radius: 4px; cursor: pointer;">${totalPages}</button>`;
+        }
+
+        paginationHtml += `<button onclick="changePage(${currentPage + 1})" ${!result.hasNextPage ? 'disabled' : ''}
+                          style="padding: 8px 12px; margin: 0 2px; background: #fff; border: 1px solid #dee2e6; border-radius: 4px; cursor: pointer;">
+                          Next <i class="fas fa-chevron-right"></i></button>`;
+
+        $('#paginationControls').html(paginationHtml);
+    }
+
+    function changePage(page) {
+        if (page >= 1 && page <= totalPages && page !== currentPage) {
+            currentPage = page;
+            loadData();
+        }
+    }
+
+    function sortTable(column) {
+        if (currentSort.column === column) {
+            currentSort.direction = currentSort.direction === 'ASC' ? 'DESC' : 'ASC';
+        } else {
+            currentSort.column = column;
+            currentSort.direction = 'ASC';
+        }
+        currentPage = 1;
+        loadData();
+    }
+
+    $(document).on('keydown', function(e) {
+        if (e.ctrlKey) {
+            switch(e.which) {
+                case 37:
+                    if (currentPage > 1) {
+                        changePage(currentPage - 1);
+                    }
+                    break;
+                case 39:
+                    if (currentPage < totalPages) {
+                        changePage(currentPage + 1);
+                    }
+                    break;
+            }
+        }
+    });
+
+    $btnExport.on('click',function(){
+        $('#exportSpinner').removeClass('d-none');
+        $btnExport.prop('disabled', true);
+        let Type = $('#ddlType').val()
+        let Message = $('#ddlMsg').val();
+
+        const Payload = {
+            Type: $('#ddlType').val(),
+            FromDate: $('#txtFromDate').val(),
+            ToDate: $('#txtToDate').val(),
+            Status: $('#ddlStatus').val() === '0' ? '' : $('#ddlStatus').val(),
+            PageNumber: currentPage,
+            PageSize: pageSize,
+            SortColumn: currentSort.column,
+            SortDirection: currentSort.direction,
+            SearchValue: $('#txtSearch').val() || '',
+            Message:Message
+        };
+
+        $.ajax({
+            url: '/Transaction_Status/DownloadToExcel',
+            type: 'POST',
+            data: JSON.stringify(Payload),
+            contentType: 'application/json',
+            xhrFields: {
+                responseType: 'blob'
+            },
+            success: function (blob) {
+                let link = document.createElement('a');
+                link.href = window.URL.createObjectURL(blob);
+                link.download = `${Type}.xlsx`;
+                link.click();
+            },
+            error: function (xhr, status, error) {
+                console.error("Download failed", error);
+            },
+            complete: function () {
+                $('#exportSpinner').addClass('d-none');
+                $btnExport.prop('disabled', false);
+            }
+        });
+    });
+
+    function BindMessageData() {
+        let Payload = {
+             TableName: $('#ddlType').val()   
+        };
+
+        $.ajax({
+            type: "POST",
+            url: "/Transaction_Status/BindMessage",
+            data: JSON.stringify(Payload),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (data) {
+                let $ddl = $('#ddlMsg');
+                $ddl.empty();
+
+                $ddl.append($('<option>', {
+                    value: '',
+                    text: '-- Select Message --'
+                }));
+
+                if (Array.isArray(data)) {
+                    $.each(data, function (i, item) {
+                        $ddl.append($('<option>', {
+                            value: item.Value || item.ColName || '',
+                            text: item.Text || item.ColName || ''
+                        }));
+                    });
+                }
+
+                $ddl.select2({
+                    placeholder: "-- Select Message --",
+                    width: '100%'
+                });
+            },
+            error: function (xhr, status, error) {
+                console.error("Error:", error);
+                alert('Failed to load messages.');
+            }
+        });
+    }
+
+    function ToggelDate()
+    {
+        let $ddlStatus = $('#ddlStatus').val();
+        if($ddlStatus == 1)
+        {
+            $('.dateOptions').hide();
+            $('#buttons').css("margin-left",'33%')
+            $('#txtFromDate').val('')
+            $('#txtToDate').val('')
+        }else{
+            $('.dateOptions').show();
+            $('#buttons').css("margin-left",'')
+            setDefaultDates()
+        }
+    }
+
+    $('#ddlStatus').on('change',function(){
+        ToggelDate();
+    })
+
+</script>

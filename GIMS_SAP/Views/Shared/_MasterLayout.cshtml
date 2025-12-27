@@ -1,0 +1,411 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+
+	<!-- Required meta tags -->
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+	<!-- plugins:css -->
+	<link rel="stylesheet" href="~/Assets/vendors/mdi/css/materialdesignicons.min.css">
+	<link rel="stylesheet" href="~/Assets/vendors/ti-icons/css/themify-icons.css">
+	<link rel="stylesheet" href="~/Assets/vendors/css/vendor.bundle.base.css">
+	<link rel="stylesheet" href="~/Assets/vendors/font-awesome/css/font-awesome.min.css">
+
+	<!-- Plugin css for this page -->
+	<link rel="stylesheet" href="~/Assets/vendors/font-awesome/css/font-awesome.min.css" />
+	<link rel="stylesheet" href="~/Assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.css">
+
+	<!-- Layout styles -->
+	<link rel="stylesheet" href="~/Assets/css/style.css">
+
+	<!-- End layout styles -->
+	<link rel="shortcut icon" href="~/assets/images/richacologo.png" />
+
+	<!--Jquery-->
+	<script src="~/assets/js/jquery.min3.7.1.js"></script>
+
+	<!--Selecte2 CSS-->
+	<link href="~/assets/select2/css/select2.min.css" rel="stylesheet" />
+
+	<!-- plugins:js -->
+	<script src="~/Assets/vendors/js/vendor.bundle.base.js"></script>
+
+	<!-- Plugin js for this page -->
+	<script src="~/Assets/vendors/chart.js/chart.umd.js"></script>
+	<script src="~/Assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.js"></script>
+
+	<!-- inject:js -->
+	<script src="~/Assets/js/off-canvas.js"></script>
+	<script src="~/Assets/js/misc.js"></script>
+	<script src="~/Assets/js/settings.js"></script>
+	<script src="~/Assets/js/todolist.js"></script>
+	<script src="~/Assets/js/jquery.cookie.js"></script>
+
+	<!-- Custom js for this page -->
+	<script src="~/Assets/js/dashboard.js"></script>
+
+	<!--SweetAlert Start-->
+	<script src="~/assets/js/sweetalert/sweetalert.js"></script>
+
+	<!--CommonControl Start-->
+	<script src="~/assets/js/commoncontrol/commoncontrol.js"></script>
+
+	<!--Select2 JS-->
+	<script src="~/assets/select2/js/select2.min.js"></script>
+	<!-- FontAwesome -->
+	<script src="~/font-awesome/js/all.js"></script>
+	<script src="~/font-awesome/js/all.min.js"></script>
+	<link href="~/font-awesome/css/all.css" rel="stylesheet" />
+	<link href="~/font-awesome/css/all.min.css" rel="stylesheet" />
+
+	<!-- Data table -->
+	<link href="~/assets/datatable1/css/datatable.css" rel="stylesheet" />
+	<script src="~/assets/datatable1/js/datatable.js"></script>
+
+	<!-- Custom Css -->
+	<link href="~/css/MasterLayout.css" rel="stylesheet" />
+
+	<!-- Custom javascript -->
+	<script src="~/js/site.js"></script>
+
+	<style>
+		 
+		.sidebar {
+			width: 310px !important;
+			overflow-y: scroll !important;
+			scrollbar-width: none;
+			-ms-overflow-style: none;
+		}
+
+		.sidebar::-webkit-scrollbar {
+			display: none;
+		}
+
+		.sidebar-offcanvas {
+			width: 310px !important;
+		}
+		 
+		.nav-item.active > .nav-link .menu-title,
+		.sub-menu .nav-item.active .menu-title {
+			font-weight: normal !important;
+			font-size: 15px;
+		}
+		 
+		.nav-link .menu-title {
+			font-size: 15px;
+			font-weight: normal;
+		}
+		 
+		.nav-link .menu-arrow {
+			display: none !important;
+		}
+		 
+		.nav-item.active > .nav-link {
+			background-color: #E3E7ED !important;
+			border-radius: 6px;
+		}
+
+		.sub-menu .nav-item.active {
+			background-color: #E3E7ED !important;
+			border-radius: 6px;
+			margin-left: 0px;
+		}
+
+		.sub-menu .nav-item.active > .nav-link {
+			background-color: transparent !important;
+		}
+			 
+		.nav-link:hover {
+			background-color: #f8f9fa;
+			border-radius: 5px;
+			transition: background-color 0.3s ease;
+		}
+		 
+		.nav-link i:not(.menu-arrow) {
+			margin-left: auto;
+		}
+
+		#brandlogo {
+			height: 100% !important;
+		}
+
+		.modal-dialog-right {
+			position: fixed;
+			right: 0;
+			margin: 0;
+			height: 100%;
+			transform: translateX(100%);
+			transition: transform 0.3s ease-out;
+		}
+
+		.modal.fade .modal-dialog-right {
+			transform: translateX(100%);
+		}
+
+		.modal.fade.show .modal-dialog-right {
+			transform: translateX(0);
+		}
+	</style>
+
+
+</head>
+<body>
+	<div class="container-scroller">
+		<nav class="navbar default-layout-navbar col-lg-12 col-12 p-0 fixed-top d-flex flex-row">
+			<div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-start">
+				<a class="navbar-brand brand-logo"><img src="~/assets/images/richagrouplogo.png" id="brandlogo" /></a>
+				<a class="navbar-brand brand-logo-mini"><img src="~/assets/images/richacologo.png" alt="logo" /></a>
+				<button class="navbar-toggler navbar-toggler-right d-lg-none align-self-center" style="border:none; color:white; box-shadow:none;" type="button" data-toggle="offcanvas">
+					<span class="mdi mdi-menu"></span>
+				</button>
+			</div>
+			<div class="navbar-menu-wrapper d-flex align-items-stretch">
+				<button class="navbar-toggler navbar-toggler align-self-center" type="button" data-toggle="minimize">
+					<span class="mdi mdi-menu"></span>
+				</button>
+				<ul class="navbar-nav navbar-nav-right">
+					<li class="nav-item d-none d-lg-block full-screen-link">
+						<a class="nav-link">
+							<i class="mdi mdi-fullscreen" id="fullscreen-button"></i>
+						</a>
+					</li>
+					<li class="nav-item nav-profile dropdown">
+						<a class="nav-link dropdown-toggle" id="profileDropdown" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+							<div class="nav-profile-img">
+								<img src="~/assets/images/richacologo.png" alt="image">
+							</div>
+							<div class="nav-profile-text">
+								<span class="top-intro">
+									<img src="~/assets/images/HiiLogo.png" style="height:20px;" alt="image">
+								</span>
+								<label style="margin-bottom: 0px; font-size:18px; font-weight:bold"> Hey Welcome</label>
+								<p class="mb-1 text-white" id="txtUserName"></p>
+							</div>
+
+						</a>
+						<div class="dropdown-menu navbar-dropdown" aria-labelledby="profileDropdown">
+							<div class="dropdown-divider"></div>
+							<a class="dropdown-item" href="#" onclick="SignOut()">
+								<i class="mdi mdi-logout me-2 text-primary"></i> Signout
+							</a>
+						</div>
+					</li>
+					<li class="btn btn-gradient-secondary btn-rounded btn-sm lisignout">
+						<a class="nav-link" onclick="SignOut()">
+							<i class="fa fa-sign-out"></i>
+							<span class="fw-bold">Sign Out</span>
+						</a>
+					</li>
+				</ul>
+				<button class="navbar-toggler navbar-toggler-right d-lg-none align-self-center" type="button" data-toggle="offcanvas">
+					<span class="mdi mdi-menu"></span>
+				</button>
+			</div>
+		</nav>
+		<div class="container-fluid page-body-wrapper">
+
+			<nav class="sidebar sidebar-offcanvas" id="sidebar">
+				<ul class="nav" id="navigationSidebar">
+					<!-- Dynamic menu will be loaded here -->
+				</ul>
+			</nav>
+
+			<div class="main-panel">
+				<div class="content-wrapper">
+					@RenderBody()
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="offcanvas offcanvas-end" tabindex="-1" id="sidePanel" aria-labelledby="sidePanelLabel">
+		<div class="offcanvas-header px-2">
+			<div class="card shadow-lg w-100">
+				<div class="card-header bg-light text-black d-flex justify-content-between align-items-center py-2" style="min-height:50px;">
+					<div style="font-size: 17px;">
+						<b><label id="lblReportname"></label></b>
+					</div>
+					<div class="d-flex gap-2">
+						<a role="button" href="#" class="btn btn-gradient-success btn-rounded btn-sm" onclick="Printreport()">Print <i class="fa fa-print"></i></a>
+						<a role="button" class="btn btn-gradient-danger btn-rounded btn-sm" data-bs-dismiss="offcanvas" aria-label="Close">Close <i class="fa fa-window-close "></i></a>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="offcanvas-body">
+			<div class="container-fluid">
+				<div id="dvTdsReport"></div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+
+		$(document).ready(function(){
+			var Tokens = localStorage.getItem("authToken")
+			if(Tokens == null){
+				window.location.href="Login";
+			}
+			$('#txtUserName').text(sessionStorage.getItem("UserName"));
+
+			bindSAPMenu();
+			setActiveMenuOnLoad();
+		})
+
+		function bindSAPMenu() {
+			$.ajax({
+				url: "/Admin/BindSAPMenu?EmployeeCode='" + localStorage.getItem("Code") + "'",
+				type: "GET",
+				contentType: "application/json",
+				dataType: "json",
+				success: function (data) { 
+
+					const menuHtml = buildMenuHierarchy(data, 0);
+					$('#navigationSidebar').html(menuHtml);
+
+					setTimeout(function() {
+						setActiveMenuOnLoad();
+					}, 100);
+				},
+				error: function (xhr, status, error) {
+					console.error('Error fetching SAP menu:', xhr.responseText || error);
+				}
+			});
+		} 
+
+		function buildMenuHierarchy(menuData, parentId) {
+			let html = '';
+
+			const items = menuData.filter(item => item.Parent_Id === parentId);
+
+			items.forEach(item => {
+				const hasChildren = menuData.some(child => child.Parent_Id === item.ID);
+				const collapseId = `menu_${item.ID}_${item.Menu_Name.replace(/\s+/g, '').replace(/[().]/g, '')}`;
+
+				console.log(`Item: ${item.Menu_Name} (ID: ${item.ID}), hasChildren: ${hasChildren}, URL: ${item.URL}`);
+
+				if (hasChildren) {
+					html += `
+						<li class="nav-item" style="color:black !important; list-style:none;">
+							<div class="nav-link collapsed" data-bs-toggle="collapse" data-bs-target="#${collapseId}" aria-expanded="false" aria-controls="${collapseId}" onclick="toggleParentMenu(this, '${collapseId}')" style="cursor:pointer; display: flex; align-items: center; justify-content: space-between;">
+								<span class="menu-title">${item.Menu_Name.trim()}</span>
+								${item.IconName ? `<i class="${item.IconName}" style="color:black !important;"></i>` : ''}
+							</div>
+							<div class="collapse" id="${collapseId}">
+								<ul class="nav flex-column sub-menu" style="list-style:none;">
+									${buildMenuHierarchy(menuData, item.ID)}
+								</ul>
+							</div>
+						</li>
+					`;
+				} else if (item.URL && item.URL.trim() !== '') {
+					html += `
+						<li class="nav-item" style="color:black !important; list-style:none;">
+							<div class="nav-link" onclick="navigateToPage('${item.URL.trim()}', this); return false;" style="cursor:pointer; display: flex; align-items: center; justify-content: space-between;">
+								<span class="menu-title">${item.Menu_Name.trim()}</span>
+								${item.IconName ? `<i class="${item.IconName}" style="color:black !important;"></i>` : ''}
+							</div>
+						</li>
+					`;
+				} else {
+					html += `
+						<li class="nav-item" style="color:black !important; list-style:none;">
+							<div class="nav-link" style="cursor:default; opacity: 0.7; display: flex; align-items: center; justify-content: space-between;">
+								<span class="menu-title">${item.Menu_Name.trim()}</span>
+								${item.IconName ? `<i class="${item.IconName}" style="color:black !important;"></i>` : ''}
+							</div>
+						</li>
+					`;
+				}
+			});
+
+			return html;
+		}
+		 
+		function toggleParentMenu(element, collapseId) {
+ 			$(element).closest('ul').find('> .nav-item > .collapse.show').each(function() {
+				if (this.id !== collapseId) {
+					$(this).collapse('hide');
+				}
+			});
+		}
+
+		function navigateToPage(url, element) {
+			localStorage.setItem('activeSubMenu', url);
+ 			$('.nav-item').removeClass('active').css({'background-color': '', 'color': '', 'border-radius': '' });
+			$(element).closest('.nav-item').addClass('active').css({ 'background-color': '#E3E7ED', 'color': '#000', 'border-radius': '6px'});
+			window.location.href = url;
+		}
+
+		function setActiveMenuOnLoad() {
+			var currentPath = window.location.pathname;
+			var foundMatch = false;
+
+			$('.nav-link').each(function() {
+				var onclickAttr = $(this).attr('onclick');
+
+				if (onclickAttr && onclickAttr.includes('navigateToPage')) {
+					var urlMatch = onclickAttr.match(/navigateToPage\('([^']+)'/);
+					if (urlMatch && urlMatch[1]) {
+						var menuUrl = urlMatch[1];
+
+						if (currentPath.includes(menuUrl) || currentPath === menuUrl) {
+							foundMatch = true;
+							 
+							$('.nav-item').removeClass('active')
+								.css({'background-color': '', 'color': '', 'border-radius': '' });
+								 
+							$(this).closest('.nav-item').addClass('active')
+								.css({ 'background-color': '#E3E7ED', 'color': '#000', 'border-radius': '6px'});
+								 
+							$(this).parents('.collapse').each(function() {
+								$(this).addClass('show');
+								$(this).prev('.nav-link').removeClass('collapsed').attr('aria-expanded', 'true');
+							});
+
+							return false;
+						}
+					}
+				}
+			});
+
+			if (!foundMatch) {
+				var activeSubMenu = localStorage.getItem('activeSubMenu');
+				if (activeSubMenu) {
+					$('.nav-link').each(function() {
+						var onclickAttr = $(this).attr('onclick');
+						if (onclickAttr && onclickAttr.includes(activeSubMenu)) {
+					 
+							$('.nav-item').removeClass('active')
+								.css({'background-color': '', 'color': '', 'border-radius': '' });
+								 
+							$(this).closest('.nav-item').addClass('active')
+								.css({ 'background-color': '#E3E7ED', 'color': '#000', 'border-radius': '6px'});
+
+							$(this).parents('.collapse').addClass('show');
+							$(this).parents('.collapse').prev('.nav-link').removeClass('collapsed').attr('aria-expanded', 'true');
+						}
+					});
+				}
+			}
+		}
+
+		function Printreport() {
+			const printContents = document.getElementById("dvTdsReport").innerHTML;
+			const iframe = document.createElement('iframe');
+			document.body.appendChild(iframe);
+			const doc = iframe.contentWindow.document;
+			doc.open();
+			doc.write(`
+				${printContents}
+			`);
+			doc.close();
+			iframe.contentWindow.focus();
+			iframe.contentWindow.print();
+			iframe.remove();
+		}
+
+	</script>
+</body>
+</html>

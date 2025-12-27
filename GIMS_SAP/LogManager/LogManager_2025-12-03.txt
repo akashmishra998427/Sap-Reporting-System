@@ -1,0 +1,90 @@
+2025-12-03 06:45:48 : BindSAPMenu Data Access Error: Object reference not set to an instance of an object. 
+    at DBlayer.AdminLogin.BindSAPMenu(LoginEntity Entity) in D:\Akash\GIMS_SAP\DBlayer\AdminLogin.cs:line 31
+2025-12-03 06:48:40 : SQL Error: Incorrect syntax near 'RA001044'., 
+ StackTrace:    at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at Microsoft.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at Microsoft.Data.SqlClient.SqlDataReader.get_MetaData()
+   at Microsoft.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString, Boolean isInternal, Boolean forDescribeParameterEncryption, Boolean shouldCacheForAlwaysEncrypted)
+   at Microsoft.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader(Boolean isInternal, Boolean forDescribeParameterEncryption)
+   at Microsoft.Data.SqlClient.SqlCommand.InternalEndExecuteReader(IAsyncResult asyncResult, Boolean isInternal, String endMethod)
+   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteReaderInternal(IAsyncResult asyncResult)
+   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteReaderAsync(IAsyncResult asyncResult)
+   at Microsoft.Data.SqlClient.SqlCommand.<>c.<InternalExecuteReaderAsync>b__201_1(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at DBlayer.ConnectionClass.ExecuteQuerySelect(String query, Dictionary`2 parameters) in D:\Akash\GIMS_SAP\DBlayer\ConnectionClass.cs:line 249
+2025-12-03 06:48:40 : BindSAPMenu Data Access Error: Error while executing query: DECLARE @MenuID VARCHAR(MAX)
+                            SELECT @MenuID = dbo.fn_DistinctWords(STRING_AGG(Show,',')) from ol_tblmainmenu 
+                              WHERE type = 'SAP' and ID in (Select MenuID from TBL_USER_Permissions_New T Left Join USER_RIGHT U on T.[LOGIN_NAME] = U.[LOGIN] 
+                                              where T.VIEW_PAGE = 1 and T.LOGIN_NAME = ''RA001044'' Or U.[Paycode] = ''RA001044'')
+                             Select * from ol_tblmainmenu where id in (Select Item from dbo.Split(@MenuID,',')) and type = 'SAP' 
+    at DBlayer.ConnectionClass.ExecuteQuerySelect(String query, Dictionary`2 parameters) in D:\Akash\GIMS_SAP\DBlayer\ConnectionClass.cs:line 260
+   at DBlayer.AdminLogin.BindSAPMenu(String EmployeeCode) in D:\Akash\GIMS_SAP\DBlayer\AdminLogin.cs:line 36
+2025-12-03 06:49:52 : SQL Error: Incorrect syntax near 'RA001044'., 
+ StackTrace:    at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at Microsoft.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at Microsoft.Data.SqlClient.SqlDataReader.get_MetaData()
+   at Microsoft.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString, Boolean isInternal, Boolean forDescribeParameterEncryption, Boolean shouldCacheForAlwaysEncrypted)
+   at Microsoft.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader(Boolean isInternal, Boolean forDescribeParameterEncryption)
+   at Microsoft.Data.SqlClient.SqlCommand.InternalEndExecuteReader(IAsyncResult asyncResult, Boolean isInternal, String endMethod)
+   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteReaderInternal(IAsyncResult asyncResult)
+   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteReaderAsync(IAsyncResult asyncResult)
+   at Microsoft.Data.SqlClient.SqlCommand.<>c.<InternalExecuteReaderAsync>b__201_1(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at DBlayer.ConnectionClass.ExecuteQuerySelect(String query, Dictionary`2 parameters)
+2025-12-03 06:49:52 : BindSAPMenu Data Access Error: Error while executing query: DECLARE @MenuID VARCHAR(MAX)
+                            SELECT @MenuID = dbo.fn_DistinctWords(STRING_AGG(Show,',')) from ol_tblmainmenu 
+                              WHERE type = 'SAP' and ID in (Select MenuID from TBL_USER_Permissions_New T Left Join USER_RIGHT U on T.[LOGIN_NAME] = U.[LOGIN] 
+                                              where T.VIEW_PAGE = 1 and T.LOGIN_NAME = ''RA001044'' Or U.[Paycode] = ''RA001044'')
+                             Select * from ol_tblmainmenu where id in (Select Item from dbo.Split(@MenuID,',')) and type = 'SAP' 
+    at DBlayer.ConnectionClass.ExecuteQuerySelect(String query, Dictionary`2 parameters)
+   at DBlayer.AdminLogin.BindSAPMenu(String EmployeeCode)
+2025-12-03 08:46:11 : SQL Error: Incorrect syntax near the keyword 'Or'., 
+ StackTrace:    at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at Microsoft.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at Microsoft.Data.SqlClient.SqlDataReader.get_MetaData()
+   at Microsoft.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString, Boolean isInternal, Boolean forDescribeParameterEncryption, Boolean shouldCacheForAlwaysEncrypted)
+   at Microsoft.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader(Boolean isInternal, Boolean forDescribeParameterEncryption)
+   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteReaderInternal(IAsyncResult asyncResult)
+   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteReaderAsync(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at DBlayer.ConnectionClass.ExecuteQuerySelect(String query, Dictionary`2 parameters)
+2025-12-03 08:46:11 : BindSAPMenu Data Access Error: Error while executing query: DECLARE @MenuID VARCHAR(MAX)
+                            SELECT @MenuID = dbo.fn_DistinctWords(STRING_AGG(Show,',')) from ol_tblmainmenu 
+                              WHERE type = 'SAP' and ID in (Select MenuID from TBL_USER_Permissions_New T Left Join USER_RIGHT U on T.[LOGIN_NAME] = U.[LOGIN] 
+                                              where T.VIEW_PAGE = 1 and T.LOGIN_NAME =  Or U.[Paycode] = )
+                             Select * from ol_tblmainmenu where id in (Select Item from dbo.Split(@MenuID,',')) and type = 'SAP' 
+    at DBlayer.ConnectionClass.ExecuteQuerySelect(String query, Dictionary`2 parameters)
+   at DBlayer.AdminLogin.BindSAPMenu(String EmployeeCode)
+2025-12-03 08:46:12 : SQL Error: Incorrect syntax near the keyword 'Or'., 
+ StackTrace:    at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at Microsoft.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at Microsoft.Data.SqlClient.SqlDataReader.get_MetaData()
+   at Microsoft.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString, Boolean isInternal, Boolean forDescribeParameterEncryption, Boolean shouldCacheForAlwaysEncrypted)
+   at Microsoft.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader(Boolean isInternal, Boolean forDescribeParameterEncryption)
+   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteReaderInternal(IAsyncResult asyncResult)
+   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteReaderAsync(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at DBlayer.ConnectionClass.ExecuteQuerySelect(String query, Dictionary`2 parameters)
+2025-12-03 08:46:12 : BindSAPMenu Data Access Error: Error while executing query: DECLARE @MenuID VARCHAR(MAX)
+                            SELECT @MenuID = dbo.fn_DistinctWords(STRING_AGG(Show,',')) from ol_tblmainmenu 
+                              WHERE type = 'SAP' and ID in (Select MenuID from TBL_USER_Permissions_New T Left Join USER_RIGHT U on T.[LOGIN_NAME] = U.[LOGIN] 
+                                              where T.VIEW_PAGE = 1 and T.LOGIN_NAME =  Or U.[Paycode] = )
+                             Select * from ol_tblmainmenu where id in (Select Item from dbo.Split(@MenuID,',')) and type = 'SAP' 
+    at DBlayer.ConnectionClass.ExecuteQuerySelect(String query, Dictionary`2 parameters)
+   at DBlayer.AdminLogin.BindSAPMenu(String EmployeeCode)

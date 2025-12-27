@@ -1,0 +1,270 @@
+﻿<link href="~/css/RecivablePartialView.css" rel="stylesheet" />
+
+<div class="container-fluid p-3">
+    <div class="card shadow-lg">
+        <div class="card-header bg-light text-black">
+            <div class="col-12">
+                <label class="lblReportname h5 mb-0" id="reportName">Report Dashboard</label>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3 rptConatiner">
+                <div class="col-12 col-sm-6 col-md-4 col-lg-3" id="CompDropdowen">
+                    <label class="form-label">Company Name</label>
+                    <select class="form-control" id="ddlCompany">
+                        <option value="0">--Please Select--</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 col-md-4 col-lg-3" id="PortDropdowen">
+                    <label class="form-label">Port</label>
+                    <select class="form-control" id="ddlPort">
+                        <option value="0">--Please Select--</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                    <label class="form-label">Segments</label>
+                    <select class="form-control" id="ddlSegments">
+                        <option value="0">--Please Select--</option>
+                        <option value="All" selected>All</option>
+                        <option value="WOVEN">Woven</option>
+                        <option value="KNITTED">Knitted</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                    <label class="form-label">From Date</label>
+                    <input type="date" id="txtFromdate" class="form-control" />
+                </div>
+
+                <div class="col-12 col-md-8 col-lg-6">
+                    <div class="row">
+                        <div class="col-12 col-sm-6 col-md-6">
+                            <label class="form-label">To Date</label>
+                            <input type="date" id="txtTodate" class="form-control" />
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-6 mt-2" id="radioButtonGroup">
+                            <div class="radio-group">
+                                <div class="radio-item">
+                                    <input type="radio" id="radioAll" name="reportType" value="All" checked />
+                                    <label for="radioAll"><strong>All</strong></label>
+                                </div>
+                                <div class="radio-item">
+                                    <input type="radio" id="radioClear" name="reportType" value="Clear" />
+                                    <label for="radioClear"><strong>Clear</strong></label>
+                                </div>
+                                <div class="radio-item">
+                                    <input type="radio" id="radioPending" name="reportType" value="Pending" />
+                                    <label for="radioPending"><strong>Pending</strong></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer bg-light text-black">
+            <div class="row">
+                <div class="col-12 text-end">
+                    <a type="button" class="btn btn-gradient-success btn-rounded btn-sm" id="viewBtn" onclick="GetreportFromTodateAndBranchWise()" href="#">
+                        View <i class="fa fa-eye"></i>
+                    </a>
+					<button type="button" class=" btn btn-gradient-primary btn-rounded btn-sm" id="BtnExport">
+						Export <i class="fas fa-file-export"></i>
+					</button>
+                </div>
+				
+            </div>
+        </div>
+		<!-- Loader Overlay -->
+		<div id="globalLoader" class="d-none">
+			<div class="spinner-container">
+				<div class="spinner-border text-primary" role="status"></div>
+				<span class="loader-text">Please wait...</span>
+			</div>
+		</div>
+    </div>
+</div>
+
+<script>
+	let $BtnExport = $('#BtnExport')
+	$(document).ready(function(){
+		$('#ddlCompany').select2();
+	    $('#ddlSegments').select2();
+		$('#ddlPort').select2();
+		BindCompanyname();
+		BindPort()
+		GetCurrentMonthFirstdateAndLastdate('txtFromdate','txtTodate');
+	})
+
+	function BindCompanyname(){
+		 
+		$.ajax({
+			url: "/CompanyMasters/BindCompanyname",
+			type: "GET",
+			data: {},
+			dataType: "Json",
+			success: function(response) {
+				$('#ddlCompany').empty();
+				var Options = '<option value="0" >--Select Company--</option>';
+				var Selectedval='';
+				$.each(response,function(i,v){
+					Options += '<option value="'+ v.BPLId +'" >'+ v.BPLFrName +'</option>';
+					if(Selectedval == ''){
+						Selectedval = v.BPLId
+					}
+				});
+				$('#ddlCompany').append(Options);
+				$('#ddlCompany').val(Selectedval);
+ 			},
+			error: function(xhr, status, error) {
+				console.error("Error fetching data:", error);
+			}
+		});
+	}
+
+	function BindPort() {
+		 
+		$.ajax({
+			url: "/CompanyMasters/BindPort",
+			type: "GET",
+			data: {},
+			dataType: "Json",
+			success: function(response) {
+				$('#ddlPort').empty();
+				var Options = '<option value="0">--Select Port--</option>';
+				$.each(response, function(i, v) {
+					Options += '<option value="' + v.U_Port + '">' + v.U_Port + '</option>';
+				});
+				$('#ddlPort').append(Options);
+				$('#ddlPort').val("0");  
+			},
+			error: function(xhr, status, error) {
+				console.error("Error fetching data:", error);
+			}
+		});
+	}
+
+
+	function GetreportFromTodateAndBranchWise()
+	{
+		var fromDate = $('#txtFromdate').val();
+		var toDate = $('#txtTodate').val();
+		var companyName = $('#ddlCompany option:selected').text();
+		var Satatus = $('input[name="reportType"]:checked').val();
+		let Segments = $('#ddlSegments option:selected').text()
+		let Port = $('#ddlPort option:selected').text()
+
+		var ReportTitle = $('.lblReportname').text();
+		var URl = "";
+
+		showLoader()
+
+		if(fromDate == "" || toDate == "" || companyName == "0"){
+			AlertSwal("All Field Required !!","error");
+			return;
+		}
+		else if (ReportTitle == "DBK Receivable Report"){
+			URl = "/Reports/DBK_ReceivableReport";
+		}
+		else if (ReportTitle == "ROSCTL Receivable Report"){
+			URl = "/Reports/ROSCTL_ReceivableReport";
+		}
+		else if (ReportTitle == "IGST Receivable Report"){
+			URl = "/Reports/IGST_ReceivableReport";
+		}
+		else if (ReportTitle == "DBK - Clear & Pending"){
+			URl = "/Reports/ClearPending";
+		}
+		else if (ReportTitle == "ROSCTL - Clear & Pending"){
+			URl = "/Reports/ROSCTL_ClearPending";
+		}
+		else if (ReportTitle == "IGST Payable (Import) Tagging & Ledger"){
+			URl = "/Reports/IGST_PayableImport";
+		}
+		else if(ReportTitle == "Export Sale - (Clear & Pending Debtors)")
+		{
+			URl = "/Reports/GetExportSale";
+		}
+		$.ajax({
+			url: URl,
+			type: "GET",
+			data: { Fromdate: fromDate, Todate: toDate, Companyname: companyName, Satatus: Satatus||"All" ,Segments:Segments , Port:Port||''},
+			dataType: "html",
+			success: function(response) {
+				$('#lblReportname').text(ReportTitle);
+				$('#dvTdsReport').empty();
+				$('#dvTdsReport').html(response);
+				 var myOffcanvas = new bootstrap.Offcanvas('#sidePanel');
+				 myOffcanvas.show();
+			},
+			error: function(xhr, status, error) {
+				console.error("Error fetching data:", error);
+			},
+			complete: function () {
+			    hideLoader()
+			}
+		});
+	} 
+
+	$BtnExport.on('click', function () {
+		var fromDate = $('#txtFromdate').val();
+		var toDate = $('#txtTodate').val();
+		var companyName = $('#ddlCompany option:selected').text();
+		var Satatus = $('input[name="reportType"]:checked').val();
+		let Segments = $('#ddlSegments option:selected').text();
+		let Port = $('#ddlPort option:selected').text();
+		var ReportTitle = $('#reportName').text();
+
+		if (fromDate == "" || toDate == "" || companyName == "0") {
+			AlertSwal("All Field Required !!", "error");
+			return;
+		}
+
+		showLoader() 
+
+		const Payload = {
+			Fromdate: fromDate,
+			Todate: toDate,
+			Companyname: companyName,
+			Status: Satatus || "All",
+			Segments: Segments,
+			Port: Port || '',
+			ReportName: ReportTitle
+		};
+
+		$.ajax({
+			url: '/Reports/DownloadToExcel',
+			type: 'POST',
+			data: JSON.stringify(Payload),
+			contentType: 'application/json',
+			xhrFields: {
+				responseType: 'blob'
+			},
+			success: function (blob) {
+				let link = document.createElement('a');
+				link.href = window.URL.createObjectURL(blob);
+				link.download = `${ReportTitle}.xlsx`;
+				link.click();
+			},
+			error: function (xhr, status, error) {
+				console.error("Download failed", error);
+			},
+			complete: function () {
+				hideLoader()
+			}
+		});
+	});
+
+	function showLoader() {
+		$('#globalLoader').removeClass('d-none');
+	}
+
+	function hideLoader() {
+		$('#globalLoader').addClass('d-none');
+	}
+
+</script>

@@ -1,0 +1,92 @@
+﻿body {
+    background-color: #f5f6fa;
+}
+
+.card {
+    border-radius: 1rem;
+    overflow: hidden;
+    border: none;
+}
+
+.card-header {
+    background: linear-gradient(90deg, #0d6efd, #00c6ff);
+    color: white;
+    font-weight: bold;
+    border-bottom: none;
+    padding: 1rem 1.5rem;
+}
+
+.upload-section {
+    border: 2px dashed #cdd4da;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+    transition: all 0.3s ease;
+    background: #fdfdfd;
+}
+
+.upload-section:hover {
+    border-color: #0d6efd;
+    background: #f1f8ff;
+}
+
+.upload-section i {
+    font-size: 2.5rem;
+    color: #0d6efd;
+    margin-bottom: 10px;
+}
+
+.custom-table {
+    font-size: 0.9rem;
+}
+
+.custom-table th {
+    background-color: #0d6efd;
+    color: white;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.custom-table tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.custom-table tbody tr:hover {
+    background-color: #eef6ff;
+}
+
+.btn {
+    border-radius: 50px;
+    padding: 8px 18px;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn i {
+    margin-right: 6px;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.section-title h2 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.content-wrapper {
+    padding: 0rem;
+}
+
+.card .card-body {
+    padding: 0.5rem 2.5rem;
+}

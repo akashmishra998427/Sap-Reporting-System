@@ -1,0 +1,505 @@
+﻿
+@{
+    ViewData["Title"] = "Stock_Detail";
+    Layout = "~/Views/Shared/_MasterLayout.cshtml";
+}
+
+<link href="~/css/RecivablePartialView.css" rel="stylesheet" />
+<div class="container-fluid">
+	<div class="card shadow-lg">
+		<!--Header-->
+		<div class="card-header bg-light text-black" style="min-height:50px;">
+			<div class="col-12 col-sm-12  " style="font-size: 17px;">
+				<b><label class="lblReportname"> Stock Detail Report </label></b>
+			</div>
+		</div>
+		<!--Body-->
+		<div class="card-body">
+			<div class="row g-3 rptConatiner">
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2" id="ItmsGrpNam">
+					<label class="form-label" style="font-size: 15px;"><b>Items Group Name</b></label>
+					<select class="form-control" id="ddlItmsGrpNam" style="height:37px;">
+						<option value="0">--Please Select ItmsGrpNam--</option>
+					</select>
+				</div>
+@* 
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2" id="TC">
+					<label class="form-label" style="font-size: 15px;"><b>T C</b></label>
+					<select class="form-control" id="ddlTC" style="height:37px;">
+						<option value="0">--Please Select--</option>
+					</select>
+				</div>
+				 *@
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2" id="BuyerID">
+					<label class="form-label" style="font-size: 15px;"><b>Buyer ID</b></label>
+					<select class="form-control" id="ddlBuyerID" style="height:37px;">
+						<option value="0">--Please Select--</option>
+					</select>
+				</div>
+
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2" id="StyleID">
+					<label class="form-label" style="font-size: 15px;"><b>Style ID</b></label>
+					<select class="form-control" id="ddlStyleID" style="height:37px;">
+						<option value="0">--Please Select--</option>
+					</select>
+				</div>
+
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2" id="KeyNumber">
+					<label class="form-label" style="font-size: 15px;"><b>Key Number</b></label>
+					<select class="form-control" id="ddlKeyNumber" style="height:37px;">
+						<option value="0">--Please Select--</option>
+					</select>
+				</div>
+
+
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2" id="FromDate">
+					<label class="form-label" style="font-size: 15px;"><b>From Date</b></label>
+					<input type="date" id="txtFromdate" class="form-control" />
+				</div>
+
+				<div class="col-12 col-sm-4 col-md-3 col-lg-2" id="ToDate">
+					<label class="form-label" style="font-size: 15px;"><b>To Date</b></label>
+					<input type="date" id="txtTodate" class="form-control" />
+				</div>
+
+			</div>
+		</div>
+
+		<div class="card-footer bg-light text-black">
+			<div class="col-12 text-end pb-3">
+				@* <a type="button" class="btn btn-gradient-success btn-rounded btn-sm" id="btnView" onclick="GetreportFromTodateAndBranchWise()" href="#">
+					View <i class="fa fa-eye"></i>
+				</a> *@
+				<button type="button" class=" btn btn-gradient-primary btn-rounded btn-sm" id="BtnExport">
+					Export <i class="fas fa-file-export"></i>
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script>
+	let $BtnExport = $('#BtnExport');
+	let $ddlBuyerID = $('#ddlBuyerID');
+	let $ddlStyleID = $('#ddlStyleID');
+
+	$(document).ready(function () {
+		BindItmsGrpNam();
+		GetCurrentMonthFirstdateAndLastdate('txtFromdate', 'txtTodate');
+	});
+
+	$ddlBuyerID.on('change', function () {
+		BindStyleID();
+	});
+
+	$ddlStyleID.on('change', function () {
+		BindKeyNumber();
+	});
+
+	function BindItmsGrpNam() {
+		BindDropdown('/CompanyMasters/BindItemsGroupName', 'ddlItmsGrpNam', 'ItmsGrpNam', 'ItmsGrpNam', 'Please Select');
+		BindDropdown('/CompanyMasters/BindTC', 'ddlTC', 'TC', 'TC', 'Please Select');
+		BindDropdown('/CompanyMasters/BindBuyerID', 'ddlBuyerID', 'Buyer', 'Buyer', 'Please Select');
+	}
+
+	 
+	function BindStyleID() {
+		let buyerId = $('#ddlBuyerID').val();  
+
+		if (!buyerId || buyerId === "0") {
+			// AlertSwal('Please select Buyer!', 'error');
+			return;
+		}
+
+		BindDropdown(
+			`/CompanyMasters/BindStyle?BuyerID=${buyerId}`,
+			'ddlStyleID',
+			'Style',
+			'Style',
+			'Please Select'
+		);
+	}
+
+	 
+	function BindKeyNumber() {
+		let styleId = $('#ddlStyleID').val();   
+
+		if (!styleId || styleId === "0") {
+			// AlertSwal('Please select Style!', 'error');
+			return;
+		}
+
+		BindDropdown(
+			`/CompanyMasters/BindKeyNumber?StyleID=${styleId}`,
+			'ddlKeyNumber',
+			'KeyNumber',
+			'KeyNumber',
+			'Please Select'
+		);
+	}
+
+	function BindDropdown(apiUrl, ddlId, valueField, textField, defaultText) {
+		$.ajax({
+			url: apiUrl,
+			type: 'GET',
+			dataType: 'json',
+			success: function (data) {
+				let $ddl = $('#' + ddlId);
+				$ddl.empty();
+				let options = `<option value="0">-- ${defaultText} --</option>`;
+
+				$.each(data, function (i, v) {
+					let val = v[valueField];
+					let text = v[textField];
+
+					if (val != null && text != null) {
+						options += `<option value="${val}">${text}</option>`;
+					}
+				});
+
+				$ddl.append(options);
+				$ddl.val("0").trigger("change");
+
+				if ($ddl.hasClass("select2-hidden-accessible")) {
+					$ddl.select2('destroy');
+				}
+				$ddl.select2();
+			},
+			error: function (xhr, status, error) {
+				console.error("Error while binding dropdown:", ddlId, error);
+			}
+		});
+	}
+
+	$BtnExport.on('click', function () {
+		let fromDate = $('#txtFromdate').val();
+		let toDate = $('#txtTodate').val();
+		let ItmsGrpNam = $('#ddlItmsGrpNam option:selected').text().trim();
+		let TC = $('#ddlTC option:selected').text().trim();
+		let BuyerID = $('#ddlBuyerID').val();
+		let StyleID = $('#ddlStyleID').val();
+		let KeyNumber = $('#ddlKeyNumber').val();
+		let ReportTitle = $('.lblReportname').text().trim() || "Stock_Detail";
+
+		if (!fromDate || !toDate) {
+			AlertSwal("Please select From Date and To Date!", "error");
+			return;
+		}
+
+		$('#exportSpinner').removeClass('d-none');
+		$BtnExport.prop('disabled', true);
+
+		const Payload = {
+			Fromdate: fromDate,
+			Todate: toDate,
+			ItmsGrpNam: ItmsGrpNam || '',
+			TC: TC || '',
+			BuyerID: BuyerID || '',
+			StyleID: StyleID || '',
+			KeyNumber: KeyNumber || '',
+			ReportName: ReportTitle
+		};
+
+		$.ajax({
+			url: '/Reports/DownloadToExcel',
+			type: 'POST',
+			data: JSON.stringify(Payload),
+			contentType: 'application/json',
+			xhrFields: { responseType: 'blob' },
+			success: function (blob) {
+				let link = document.createElement('a');
+				link.href = window.URL.createObjectURL(blob);
+				link.download = `${ReportTitle}.xlsx`;
+				link.click();
+			},
+			error: function (xhr, status, error) {
+				console.error("Download failed", error);
+			},
+			complete: function () {
+				$('#exportSpinner').addClass('d-none');
+				$BtnExport.prop('disabled', false);
+			}
+		});
+	});
+</script>
+
+
+@* <script>
+ 	let $BtnExport = $('#BtnExport')
+// 	let $ddlBuyerID = $('#ddlBuyerID')
+// 	let $ddlStyleID = $('#ddlStyleID')
+// 	$(document).ready(function(){
+// 		 BindItmsGrpNam()
+// 		GetCurrentMonthFirstdateAndLastdate('txtFromdate','txtTodate');
+// 	})
+
+// 	$ddlBuyerID.on('change', function () {
+// 		BindStyleID();
+// 	});
+	 
+// 	$ddlStyleID.on('change',function(){
+// 		BindKeyNumber();
+// 	})
+
+//     function BindItmsGrpNam(){
+//     	BindDropdown('/CompanyMasters/BindItemsGroupName','ddlItmsGrpNam','ItmsGrpNam','ItmsGrpNam','--Please Select--')
+//   	    BindDropdown('/CompanyMasters/BindTC','ddlTC','TC','TC','--Please Select--')
+//   	    BindDropdown('/CompanyMasters/BindBuyerID','ddlBuyerID','Buyer','Buyer','--Please Select--')
+//     }
+
+// 	function BindStyleID() {
+// 		let buyerId = $('#ddlBuyerID option:selected').text().trim();
+
+// 		if (!buyerId || buyerId === "--Please Select--") {
+// 			AlertSwal('Please select Buyer!', 'error');
+// 			return;
+// 		}
+
+// 		BindDropdown(
+// 			`/CompanyMasters/BindStyle?BuyerID=${buyerId}`,
+// 			'ddlStyleID',
+// 			'StyleID',    
+// 			'StyleName',  
+// 			'Please Select'
+// 		);
+// 	}
+
+// 	function BindKeyNumber() {
+// 		let styleId = $('#ddlStyleID option:selected').text().trim();
+
+// 		if (!styleId || styleId === "--Please Select--") {
+// 			AlertSwal('Please select Style!', 'error');
+// 			return;
+// 		}
+
+// 		BindDropdown(
+// 			`/CompanyMasters/BindKeyNumber?StyleID=${styleId}`,
+// 			'ddlKeyNumber',
+// 			'KeyNumber',    
+// 			'KeyNumber',   
+// 			'Please Select'
+// 		);
+// 	}
+
+//  function BindDropdown(apiUrl, ddlId, valueField, textField, defaultText) {
+//     $.ajax({
+//         url: apiUrl,
+//         type: 'GET',
+//         dataType: 'json',
+//         success: function (data) {
+//             let $ddl = $('#' + ddlId);
+//             $ddl.empty();
+//             let options = `<option value="0">-- ${defaultText} --</option>`;
+
+//             $.each(data, function (i, v) {
+//                 let val = v[valueField];
+//                 let text = v[textField];
+
+//                 // Null/empty check
+//                 if (val && text) {
+//                     options += `<option value="${val}">${text}</option>`;
+//                 }
+//             });
+
+//             $ddl.append(options);
+//             $ddl.val("0").trigger("change");
+// 			$(`#${ddlId}`).select2()
+//         },
+//         error: function (xhr, status, error) {
+//             console.error("Error while binding dropdown:", ddlId, error);
+//         }
+//     });
+// }
+
+	$(document).ready(function(){
+		BindItmsGrpNam()
+		GetCurrentMonthFirstdateAndLastdate('txtFromdate','txtTodate');
+
+		// Attach events after DOM is ready and after Select2 initialization
+		// Use event delegation or attach events after Select2 init
+	});
+
+	// Method 1: Use Event Delegation (Recommended)
+	$(document).on('change', '#ddlBuyerID', function () {
+		BindStyleID();
+	});
+
+	$(document).on('change', '#ddlStyleID', function(){
+		BindKeyNumber();
+	});
+
+	// Method 2: Attach events after Select2 initialization
+	function BindItmsGrpNam(){
+		BindDropdown('/CompanyMasters/BindItemsGroupName','ddlItmsGrpNam','ItmsGrpNam','ItmsGrpNam','--Please Select--');
+		BindDropdown('/CompanyMasters/BindTC','ddlTC','TC','TC','--Please Select--');
+		BindDropdown('/CompanyMasters/BindBuyerID','ddlBuyerID','Buyer','Buyer','--Please Select--', function(){
+			// Callback after BuyerID dropdown is bound
+			$('#ddlBuyerID').on('select2:select', function (e) {
+				BindStyleID();
+			});
+		});
+	}
+
+	function BindStyleID() {
+		let buyerId = $('#ddlBuyerID option:selected').text().trim();
+
+		if (!buyerId || buyerId === "--Please Select--") {
+			AlertSwal('Please select Buyer!', 'error');
+			return;
+		}
+
+		BindDropdown(
+			`/CompanyMasters/BindStyle?BuyerID=${buyerId}`,
+			'ddlStyleID',
+			'StyleID',
+			'StyleName',
+			'Please Select',
+			function(){
+				// Callback after StyleID dropdown is bound
+				$('#ddlStyleID').on('select2:select', function (e) {
+					BindKeyNumber();
+				});
+			}
+		);
+	}
+
+	function BindKeyNumber() {
+		let styleId = $('#ddlStyleID option:selected').text().trim();
+
+		if (!styleId || styleId === "--Please Select--") {
+			AlertSwal('Please select Style!', 'error');
+			return;
+		}
+
+		BindDropdown(
+			`/CompanyMasters/BindKeyNumber?StyleID=${styleId}`,
+			'ddlKeyNumber',
+			'KeyNumber',
+			'KeyNumber',
+			'Please Select'
+		);
+	}
+
+	// Updated BindDropdown function with callback support
+	function BindDropdown(apiUrl, ddlId, valueField, textField, defaultText, callback) {
+		$.ajax({
+			url: apiUrl,
+			type: 'GET',
+			dataType: 'json',
+			success: function (data) {
+				let $ddl = $('#' + ddlId);
+				$ddl.empty();
+				let options = `<option value="0">-- ${defaultText} --</option>`;
+
+				$.each(data, function (i, v) {
+					let val = v[valueField];
+					let text = v[textField];
+
+					if (val && text) {
+						options += `<option value="${val}">${text}</option>`;
+					}
+				});
+
+				$ddl.append(options);
+				$ddl.val("0").trigger("change");
+
+				// Initialize Select2
+				$(`#${ddlId}`).select2();
+
+				// Execute callback if provided
+				if (typeof callback === 'function') {
+					callback();
+				}
+			},
+			error: function (xhr, status, error) {
+				console.error("Error while binding dropdown:", ddlId, error);
+			}
+		});
+	}
+
+
+	$BtnExport.on('click', function () {
+		debugger
+		var fromDate = $('#txtFromdate').val();
+		var toDate = $('#txtTodate').val();
+		var companyName = $('#ddlCompany option:selected').text().trim();
+		var Account = $('#ddlAccount option:selected').text().trim();
+		var Type = $('#ddlType option:selected').text().trim();
+		let ItmsGrpNam = $('#ItmsGrpNam option:selected').text().trim();
+
+		var UserSign = $('#ddlUserSign option:selected').val()?.trim();
+		var ObjType = $('#ddlObjType option:selected').text().trim();
+
+		var CardCode = $('#ddlCardCOde option:selected').val()?.trim();
+		var GroupName = $('#ddlGroupName option:selected').text().trim();
+		var ReportTitle = $('.lblReportname').text().trim();
+
+		if(ReportTitle == "Payment Draft Report"){
+			UserSign = $('#ddlUserSign option:selected').text()?.trim();
+		}
+
+		console.log(UserSign)
+		if (!fromDate || !toDate || companyName === "0") {
+			AlertSwal("All Field Required !!", "error");
+			return;
+		}
+
+		if (UserSign =="0"&&UserSign == ""&& UserSign == undefined) {
+			AlertSwal("Please select UserSign and CardName!!", "error");
+			return;
+		}
+
+		let Action = "";
+		if(ReportTitle == "Payment Draft Report")
+		{
+			Action = "Payment";
+		}
+		if(ReportTitle == "Document Drafts Report")
+		{
+			Action = "Document"
+		}
+
+		$('#exportSpinner').removeClass('d-none');
+		$BtnExport.prop('disabled', true);
+
+		const Payload = {
+			Fromdate: fromDate,
+			Todate: toDate,
+			Companyname: companyName,
+			ReportName: ReportTitle,
+			ObjType: ObjType || '',
+			UserSign: UserSign || '',
+			CardName: CardCode || '',
+			GroupName: GroupName || '',
+			Account: Account || '',
+			Type:Type || '',
+			ItmsGrpNam:ItmsGrpNam || ''
+		};
+
+		$.ajax({
+			url: '/Reports/DownloadToExcel',
+			type: 'POST',
+			data: JSON.stringify(Payload),
+			contentType: 'application/json',
+			xhrFields: {
+				responseType: 'blob'
+			},
+			success: function (blob) {
+				let link = document.createElement('a');
+				link.href = window.URL.createObjectURL(blob);
+				link.download = `${ReportTitle}.xlsx`;
+				link.click();
+			},
+			error: function (xhr, status, error) {
+				console.error("Download failed", error);
+			},
+			complete: function () {
+				$('#exportSpinner').addClass('d-none');
+				$BtnExport.prop('disabled', false);
+			}
+		});
+	});
+
+</script> *@
+

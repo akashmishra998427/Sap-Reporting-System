@@ -1,0 +1,19 @@
+﻿
+@{
+    ViewData["Title"] = "Document_Count";
+    Layout = "~/Views/Shared/_MasterLayout.cshtml";
+}
+
+@await Html.PartialAsync("~/Views/Shared/Reports/_MisReportdPartialView.cshtml")
+
+<script>
+    $('.lblReportname').text('Document Count Report');
+    if($('.lblReportname').text() == "Document Count Report")
+    {
+        $('#UserSign').hide();
+        $('#ObjType').hide(); 
+        $('#CardCode').hide();
+        $('#GroupName').hide();
+    }
+</script>
+

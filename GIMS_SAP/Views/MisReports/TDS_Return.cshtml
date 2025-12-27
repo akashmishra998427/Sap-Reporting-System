@@ -1,0 +1,22 @@
+﻿
+@{
+    ViewData["Title"] = "TDS_Return";
+    Layout = "~/Views/Shared/_MasterLayout.cshtml";
+}
+
+@await Html.PartialAsync("~/Views/Shared/Reports/_ReportFilter_partialView.cshtml")
+
+<script>
+    $('.lblReportname').text('TDS Return Report');
+
+    if ($('.lblReportname').text() == 'TDS Return Report') {
+         $('#btnView').hide();
+         $('#CardCode').removeClass('d-none');
+         $('#eCode').removeClass('d-none');
+         $('#Rate').removeClass('d-none');
+    }
+
+</script>
+
+
+

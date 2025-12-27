@@ -1,0 +1,436 @@
+﻿ 
+<link href="~/css/RecivablePartialView.css" rel="stylesheet" />
+<script src="~/js/site.js"></script>
+
+<style>
+    .loader-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(255, 255, 255, 0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 2000;
+    }
+
+    .spinner-container {
+        text-align: center;
+    }
+
+    .loader-text {
+        display: block;
+        margin-top: 10px;
+        color: #333;
+        font-weight: 500;
+    }
+
+    #dvTdsReport {
+        height: 540px;
+        overflow-y: scroll;
+        overflow-x: hidden;
+    } 
+    .pagination {
+        margin-bottom: 0;
+    }
+
+     .pagination .page-item .page-link {
+         border: 1px solid #dee2e6;
+         border-radius: 6px;
+         padding: 8px 12px;
+         margin: 0 2px;
+         color: #495057;
+         font-weight: 500;
+         transition: all 0.3s ease;
+         cursor: pointer;
+         background-color: #fff;
+     }
+     
+     .pagination .page-item .page-link:hover:not(.disabled) {
+         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+         color: white;
+         border-color: #667eea;
+         transform: translateY(-2px);
+         box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+     }
+     
+     .pagination .page-item.active .page-link {
+         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+         border-color: #667eea;
+         color: white;
+         box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+         font-weight: 600;
+     }
+     
+     .pagination .page-item.disabled .page-link {
+         background-color: #e9ecef;
+         border-color: #dee2e6;
+         color: #6c757d;
+         cursor: not-allowed;
+         opacity: 0.6;
+     }
+     
+     .pagination .page-item:first-child .page-link,
+     .pagination .page-item:last-child .page-link {
+         font-weight: 600;
+         padding: 8px 15px;
+     }
+
+    .page-info {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 10px;
+        font-size: 14px;
+        color: #495057;
+    }
+
+    .page-info-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-weight: 500;
+        box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+    }
+     
+    .page-link i {
+        font-size: 12px;
+    }
+
+    .card-footer{
+        padding-bottom:10px !important;
+    }
+     
+    @@media (max-width: 768px) {
+        .pagination .page-item .page-link {
+            padding: 6px 10px;
+            font-size: 13px;
+        }
+
+        .pagination .page-item:first-child .page-link,
+        .pagination .page-item:last-child .page-link {
+            padding: 6px 12px;
+        }
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="card shadow-lg">
+
+        <div class="card-header bg-light text-black" style="min-height:50px;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div style="font-size: 17px;">
+                    <b><label id="lblReportname" class="lblReportname">Journal Entry Report</label></b>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-gradient-success btn-rounded btn-sm" id="btnView">
+                        View <i class="fa fa-eye"></i>
+                    </button>
+                    <button type="button" class="btn btn-gradient-primary btn-rounded btn-sm" id="BtnExport">
+                        Export <i class="fas fa-file-export"></i>
+                    </button>
+                    <button type="button" class="btn btn-gradient-danger btn-rounded btn-sm" id="btnPrint" onclick="PrintReport('Journal Entry Report','dvTdsReport')">
+                        Print <i class="fa-solid fa-print me-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3 rptContainer d-flex">
+
+               <div class="d-flex" style="gap:5px;">
+                    <div class="col-12 col-sm-4 col-md-3 col-lg-2">
+                        <label class="form-label" style="font-size: 15px;"><b>Company Name</b></label>
+                        <select class="form-control" id="ddlCompany" style="height:37px;">
+                            <option value="0">--Please Select--</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-sm-4 col-md-3 col-lg-2">
+                        <label class="form-label" style="font-size: 15px;"><b>From Date</b></label>
+                        <input type="date" id="txtFromdate" class="form-control" />
+                    </div>
+
+                    <div class="col-12 col-sm-4 col-md-3 col-lg-2">
+                        <label class="form-label" style="font-size: 15px;"><b>To Date</b></label>
+                        <input type="date" id="txtTodate" class="form-control" />
+                    </div>
+                    <div class="col-2 col-sm-2 col-md-2 col-lg-1" id="PageZize" style="margin-left: 42%;">
+                        <label class="form-label" style="font-size: 15px;"><b>Page Size</b></label>
+                        <select class="form-control" id="ddlPageSize" style="height:37px;">
+                            <option value="200" selected>200</option>
+                            <option value="400">400</option>
+                            <option value="600">600</option>
+                            <option value="800">800</option>
+                            <option value="1000">1000</option>
+                            <option value="1500">1500</option>
+                            <option value="2000">2000</option>
+                            <option value="2500">2500</option>
+                        </select>
+                    </div>
+               </div>
+                
+            </div>
+        </div>
+
+        <div class="card-footer bg-light text-black">
+            <div id="dvTdsReport"></div>
+        </div>
+
+        <div id="globalLoader d-flex " class="d-none loader-overlay">
+            <div class="spinner-container">
+                <div class="spinner-border text-primary" role="status"></div>
+                <span class="loader-text">Please wait...</span>
+            </div>
+        </div>
+
+        <div id="paginationContainer" class="mt-2 pb-2">
+            <div class="pagination-wrapper px-3">
+                <nav aria-label="Page navigation" style="display:flex !important; justify-content:space-between !important;">
+                    <div class="page-info">
+                        <span class="page-info-badge">
+                            <i class="fas fa-file-alt"></i> Total Records: <strong id="totalRecordsDisplay">0</strong>
+                        </span>
+                        <span class="page-info-badge">
+                            <i class="fas fa-book"></i> Page <strong id="currentPageDisplay">1</strong> of <strong id="totalPagesDisplay">1</strong>
+                        </span>
+                    </div>
+                    <ul id="pagination" class="pagination justify-content-center mb-0"></ul>
+                </nav>
+               
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let currentPage = 1;
+    let totalRecords = 0;
+    const $BtnExport = $('#BtnExport');
+
+    $(document).ready(function () {
+        $('.card-footer').hide();
+        $('#paginationContainer').hide();
+        $('#PageZize').hide();
+
+        $('#ddlCompany').select2();
+        BindCompanyname();
+        GetCurrentMonthFirstdateAndLastdate('txtFromdate', 'txtTodate');
+
+        $('#btnView').click(() => GetreportFromTodateAndBranchWise(1));
+
+        $BtnExport.click(ExportToExcel);
+         
+        $('#ddlPageSize').on('change', function(){
+            GetreportFromTodateAndBranchWise(1);
+        });
+    });
+
+    function BindCompanyname() {
+        $.ajax({
+            url: "/CompanyMasters/BindCompanyname",
+            type: "GET",
+            dataType: "Json",
+            success: function (response) {
+                let options = '<option value="0">--Select Company--</option>';
+                $.each(response, (i, v) => {
+                    options += `<option value="${v.BPLId}">${v.BPLFrName}</option>`;
+                });
+                $('#ddlCompany').html(options);
+            },
+            error: (xhr, status, error) => console.error("Error fetching companies:", error)
+        });
+    }
+
+    function GetreportFromTodateAndBranchWise(pageNumber = 1) {
+        const fromDate = $('#txtFromdate').val();
+        const toDate = $('#txtTodate').val();
+        const companyName = $('#ddlCompany option:selected').text();
+        const companyId = $('#ddlCompany').val();
+
+        if (!fromDate || !toDate || companyId === "0") {
+            AlertSwal("All fields are required!", "error");
+            return;
+        }
+        showLoader();
+        $.ajax({
+            url: '/Reports/JournalEntryReport',
+            type: "GET",
+            data: {
+                FromDate: fromDate,
+                ToDate: toDate,
+                CompanyName: companyName,
+                pageNumber: pageNumber,
+                pageSize: $('#ddlPageSize option:selected').val() || 200
+            },
+            dataType: "html",
+            success: function (response) {
+                $('.card-footer').show();
+                $('#dvTdsReport').html(response);
+                totalRecords = parseInt($('#totalRecords').val()) || 0;
+                currentPage = parseInt($('#pageNumber').val()) || 1;
+                updatePaginationControls();
+                $('#paginationContainer').show();
+                $('#PageZize').show();
+            },
+            error: function (xhr, status, error) {
+                console.error("Error fetching report:", error);
+                $('.card-footer').hide();
+                $('#paginationContainer').hide();
+                $('#PageZize').hide();
+            },
+            complete: hideLoader
+        });
+    }
+
+    function updatePaginationControls() { 
+        const pageSize = parseInt($('#ddlPageSize option:selected').val()) || 200;
+        const totalPages = Math.ceil(totalRecords / pageSize);
+        const $pagination = $('#pagination');
+        $pagination.empty();
+         
+        $('#totalRecordsDisplay').text(totalRecords.toLocaleString());
+        $('#currentPageDisplay').text(currentPage);
+        $('#totalPagesDisplay').text(totalPages);
+
+        if (totalPages <= 1) {
+            $('#paginationContainer').hide();
+            return;
+        }
+
+        $('#paginationContainer').show();
+         
+        const firstDisabled = currentPage === 1 ? 'disabled' : '';
+        $pagination.append(`
+            <li class="page-item ${firstDisabled}">
+                <a class="page-link" href="#" data-page="1" title="First Page">
+                    <i class="fas fa-angle-double-left"></i> First
+                </a>
+            </li>
+        `);
+         
+        const prevDisabled = currentPage === 1 ? 'disabled' : '';
+        $pagination.append(`
+            <li class="page-item ${prevDisabled}">
+                <a class="page-link" href="#" data-page="${currentPage - 1}" title="Previous Page">
+                    <i class="fas fa-angle-left"></i> Prev
+                </a>
+            </li>
+        `);
+         
+        const maxVisible = 5;
+        let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+        let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+
+        if (endPage - startPage + 1 < maxVisible) {
+            startPage = Math.max(1, endPage - maxVisible + 1);
+        }
+         
+        if (startPage > 1) {
+            $pagination.append(`
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+            `); 
+        }
+
+        for (let i = startPage; i <= endPage; i++) {
+            const active = i === currentPage ? 'active' : '';
+            $pagination.append(`
+                <li class="page-item ${active}">
+                    <a class="page-link" href="#" data-page="${i}">${i}</a>
+                </li>
+            `);
+        }
+         
+        if (endPage < totalPages) {
+            $pagination.append(`
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+            `);
+        }
+ 
+        const nextDisabled = currentPage === totalPages ? 'disabled' : '';
+        $pagination.append(`
+            <li class="page-item ${nextDisabled}">
+                <a class="page-link" href="#" data-page="${currentPage + 1}" title="Next Page">
+                    Next <i class="fas fa-angle-right"></i>
+                </a>
+            </li>
+        `);
+         
+        const lastDisabled = currentPage === totalPages ? 'disabled' : '';
+        $pagination.append(`
+            <li class="page-item ${lastDisabled}">
+                <a class="page-link" href="#" data-page="${totalPages}" title="Last Page">
+                    Last <i class="fas fa-angle-double-right"></i>
+                </a>
+            </li>
+        `);
+         
+        $('#pagination .page-link').off('click').on('click', function (e) {
+            e.preventDefault();
+            const $item = $(this).closest('.page-item');
+
+            if ($item.hasClass('disabled')) {
+                return;
+            }
+
+            const page = $(this).data('page');
+            if (page >= 1 && page <= totalPages && page !== currentPage) {
+                GetreportFromTodateAndBranchWise(page);
+            }
+        });
+    }
+
+    function ExportToExcel() {
+        const fromDate = $('#txtFromdate').val();
+        const toDate = $('#txtTodate').val();
+        const companyName = $('#ddlCompany option:selected').text();
+        const reportTitle = $('#lblReportname').text();
+
+        if (!fromDate || !toDate || companyName === "0") {
+            AlertSwal("All fields are required!", "error");
+            return;
+        }
+
+        showLoader();
+        $BtnExport.prop('disabled', true);
+
+        $.ajax({
+            url: '/Reports/DownloadToExcel',
+            type: 'POST',
+            data: JSON.stringify({
+                FromDate: fromDate,
+                ToDate: toDate,
+                CompanyName: companyName,
+                ReportName: reportTitle
+            }),
+            contentType: 'application/json',
+            xhrFields: { responseType: 'blob' },
+            success: function (blob) {
+                const link = document.createElement('a');
+                link.href = window.URL.createObjectURL(blob);
+                link.download = `${reportTitle}.xlsx`;
+                link.click();
+            },
+            error: (xhr, status, error) => console.error("Download failed:", error),
+            complete: function () {
+                $BtnExport.prop('disabled', false);
+                hideLoader();
+            }
+        });
+    }
+
+    function showLoader() { $('#globalLoader').removeClass('d-none'); }
+
+    function hideLoader() { $('#globalLoader').addClass('d-none'); }
+</script>
+ 

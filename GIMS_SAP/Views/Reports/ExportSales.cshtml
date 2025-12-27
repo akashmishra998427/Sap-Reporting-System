@@ -1,0 +1,12 @@
+﻿
+@{
+    ViewData["Title"] = "ExportSales";
+    Layout = "~/Views/Shared/_MasterLayout.cshtml";
+}
+
+@await Html.PartialAsync("~/Views/Shared/Reports/_ReceivablePartialView.cshtml")
+
+<script>
+    $('.lblReportname').text('Export Sale - (Clear & Pending Debtors)');
+</script>
+

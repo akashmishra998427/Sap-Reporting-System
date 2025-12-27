@@ -1,0 +1,16 @@
+﻿@{
+    ViewData["Title"] = "ExportSaleBuyer";
+    Layout = "~/Views/Shared/_MasterLayout.cshtml";
+}
+
+@await Html.PartialAsync("~/Views/Shared/Reports/_ReceivablePartialView.cshtml")
+
+<script>
+    $('.lblReportname').text('DBK - Clear & Pending');
+
+    if ($('.lblReportname').text() == 'DBK - Clear & Pending') {
+         $('#CompDropdowen').hide();
+         $('#radioButtonGroup').hide();
+         $('#PortDropdowen').hide();
+    }
+</script>

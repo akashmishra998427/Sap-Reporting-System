@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "GRN_InvoiceDate_Mismatch";
+    Layout = "~/Views/Shared/_MasterLayout.cshtml";
+}
+
+<style>
+	.card-body {
+		display:none !important;
+	}
+</style>
+
+@await Html.PartialAsync("~/Views/Shared/Reports/_ReportFilter_partialView.cshtml")
+
+<script>
+	$('.lblReportname').text('GRN Invoice Date Mismatch Report');
+</script>
+

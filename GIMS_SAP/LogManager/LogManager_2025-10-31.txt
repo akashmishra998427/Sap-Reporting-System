@@ -1,0 +1,25 @@
+2025-10-31 10:03:05 : SAP HANA Database Error: sql syntax error: line 1 col 49 (at pos 49) | Error Code: -2147467259
+2025-10-31 10:03:05 : No data returned for query
+2025-10-31 10:04:56 : SAP HANA Database Error: sql syntax error: line 1 col 49 (at pos 49) | Error Code: -2147467259
+2025-10-31 10:04:56 : No data returned for query
+2025-10-31 10:08:19 : SAP HANA Database Error: sql syntax error: line 1 col 49 (at pos 49) | Error Code: -2147467259
+2025-10-31 10:08:19 : No data returned for query
+2025-10-31 10:11:26 : SAP HANA Database Error: sql syntax error: line 1 col 49 (at pos 49) | Error Code: -2147467259
+2025-10-31 10:11:26 : No data returned for query
+2025-10-31 10:12:25 : Error in Get Brand OverView Data API (getbrandoverview): Execution Timeout Expired.  The timeout period elapsed prior to completion of the operation or the server is not responding., Track and Trace:    at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParserStateObject.ThrowExceptionAndWarning(Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParserStateObject.CheckThrowSNIException()
+   at Microsoft.Data.SqlClient.SqlCommand.CheckThrowSNIException()
+   at Microsoft.Data.SqlClient.SqlCommand.InternalEndExecuteNonQuery(IAsyncResult asyncResult, Boolean isInternal, String endMethod)
+   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at Microsoft.Data.SqlClient.SqlCommand.EndExecuteNonQueryAsync(IAsyncResult asyncResult)
+   at Microsoft.Data.SqlClient.SqlCommand.<>c.<InternalExecuteNonQueryAsync>b__193_1(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at DBlayer.ConnectionClass.ExecuteInsertUpdateDeleteQuery(String query, Dictionary`2 parameters) in D:\Akash\GIMS_SAP\DBlayer\ConnectionClass.cs:line 294
+2025-10-31 10:13:24 : SAP HANA Database Error: sql syntax error: line 1 col 49 (at pos 49) | Error Code: -2147467259
+2025-10-31 10:13:24 : No data returned for query
+2025-10-31 10:15:32 : SAP HANA Database Error: sql syntax error: line 1 col 49 (at pos 49) | Error Code: -2147467259
+2025-10-31 10:15:32 : No data returned for query

@@ -1,0 +1,15 @@
+﻿@{
+    ViewData["Title"] = "ExportSaleBuyer";
+    Layout = "~/Views/Shared/_MasterLayout.cshtml";
+}
+
+@await Html.PartialAsync("~/Views/Shared/Reports/_ReportFilter_partialView.cshtml")
+
+<script>
+    $('.lblReportname').text('Supplier Day Book (Trims/Others) Register');
+
+    if ($('.lblReportname').text() == 'Supplier Day Book (Trims/Others) Register') {
+         $('#btnView').hide();
+    }
+
+</script>

@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "TrailBalance";
+    Layout = "~/Views/Shared/_MasterLayout.cshtml";
+}
+
+
+@await Html.PartialAsync("~/Views/Shared/Reports/_ReportFilter_partialView.cshtml")
+
+<script>
+    $('.lblReportname').text('Cheque Status');
+
+    if ($('.lblReportname').text() == 'Cheque Status') {
+        $('#hide').hide();
+        $('#btnView').hide();
+    }
+
+</script>

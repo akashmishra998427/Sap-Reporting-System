@@ -1,0 +1,11 @@
+﻿
+@{
+    ViewData["Title"] = "GST_Debit";
+    Layout = "~/Views/Shared/_MasterLayout.cshtml";
+}
+
+@await Html.PartialAsync("~/Views/Shared/Reports/_GSTPartialView.cshtml")
+<script>
+    $('.lblReportname').text('GST Debit Note Report');
+</script>
+

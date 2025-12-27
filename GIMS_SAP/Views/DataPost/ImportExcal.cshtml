@@ -1,0 +1,301 @@
+﻿@{
+    ViewData["Title"] = "Excel Preview";
+    Layout = "~/Views/Shared/_MasterLayout.cshtml";
+}
+<script src="~/Assets/SheetJs/sheet.js"></script>
+<link href="~/css/PostData.css" rel="stylesheet" />
+
+<div class="container-fluid mt-1">
+    <div class="row justify-content-center">
+        <div class="col-lg-11">
+            <div class="card shadow-lg">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h2 class="mb-0">
+                        <i class="fas fa-file-excel me-2"></i><span id="Heading"></span>
+                    </h2>
+                    <!-- Right side (dropdown + download button) -->
+                    <div class="d-flex align-items-center gap-2">
+                        <select id="reportName" class="form-select form-select-sm" style="min-width:250px;">
+                            <option selected>Incoming Payments</option>
+                            <option>DBK</option>
+                            <option>ROSCTL</option>
+                            <option>IGST</option>
+                        </select>
+                        <!-- Download Button with Dropdown -->
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-download me-1"></i> Download
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item download-option" data-type="blank">Blank Sheet</a></li>
+                                <li><a class="dropdown-item download-option" data-type="example">With Example</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Upload Section -->
+                    <div id="uploadSection" class="upload-section mb-4">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h5 class="mt-2">Drag & Drop your Excel file here</h5>
+                        <p class="text-muted mb-2">or</p>
+                        <input type="file" id="excelFile" name="excelFile" accept=".xls,.xlsx" style="display:none;" />
+                        <button type="button" id="uploadBtn" class="btn btn-success">
+                            <i class="fas fa-upload"></i> Select File
+                        </button>
+                        <p class="text-muted mt-2">Supported formats: .xls, .xlsx</p>
+                    </div>
+
+                    <!-- Preview Section -->
+                    <div id="tableSection" style="display:none;">
+                        <div class="section-title mb-3 d-flex align-items-center justify-content-between">
+                            <h2><i class="fas fa-table me-2"></i>Preview Data</h2>
+                            <button id="postBtn" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i> Post Data
+                            </button>
+                        </div>
+                        <div class="table-responsive" style="max-height: 450px;">
+                            <table id="excelTable" class="table table-bordered table-striped custom-table"></table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+     
+    let ExcelSheetData = [];
+    let $postBtn = $('#postBtn');
+    let uploadedFile = null;  
+    let $reportName = $('#reportName')
+    let $downloadOption = $('.download-option')
+    const urlParams = new URLSearchParams(window.location.search);
+    const reportNameFromQuery = urlParams.get('reportName');
+
+    $(document).ready(function () {
+        let reportName = $('#reportName option:selected').text();
+        $('#Heading').text(reportName)
+
+        if (reportNameFromQuery) {
+            $('#Heading').text(reportNameFromQuery)
+            const reportDropdown = document.getElementById('reportName');
+
+            const optionExists = Array.from(reportDropdown.options).some(option => option.text === reportNameFromQuery);
+
+            if(optionExists){
+                reportDropdown.value = reportNameFromQuery;
+            }
+        }
+
+        $("#uploadBtn").on("click", function () {
+            $("#excelFile").click();
+        });
+
+        $("#excelFile").on("change", function () {
+            console.log("=== EXCEL DATA LOADED ===");
+            uploadedFile = this.files[0];  
+            GetSheetData();
+        });
+
+        $postBtn.on('click', function(){
+            if (uploadedFile && ExcelSheetData.length > 0) {
+                const reportName = $('#reportName option:selected').text();
+                postExcelData(uploadedFile, reportName);
+            } else {
+                alert('Please upload an Excel file first');
+            }
+        });
+
+         const uploadSection = document.getElementById('uploadSection');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadSection.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadSection.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadSection.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight(e) {
+            uploadSection.style.borderColor = '#0d6efd';
+            uploadSection.style.backgroundColor = '#f8f9fa';
+        }
+
+        function unhighlight(e) {
+            uploadSection.style.borderColor = '#dee2e6';
+            uploadSection.style.backgroundColor = '';
+        }
+
+        uploadSection.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.name.match(/\.(xlsx|xls|xlsm|xlsb)$/i)) {
+                    $("#excelFile")[0].files = files;
+                    uploadedFile = file;
+                    GetSheetData();
+                } else {
+                    showStatus("Please drop a valid Excel file (.xls, .xlsx, .xlsm, .xlsb)", "error");
+                }
+            }
+        }
+    });
+
+    function GetSheetData() {
+        const file = $("#excelFile")[0].files[0];
+        if (!file) return;
+ 
+        if (!file.name.match(/\.(xlsx|xls|xlsm|xlsb)$/i)) {
+            showStatus("Please select a valid Excel file (.xls, .xlsx, .xlsm, .xlsb)", "error");
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+            try {
+                const data = new Uint8Array(evt.target.result);
+                const workbook = XLSX.read(data, { type: "array" });
+                const firstSheet = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheet];
+                ExcelSheetData = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+                if (ExcelSheetData.length > 0) {
+                    renderTable(ExcelSheetData);
+                    $("#tableSection").show();
+                } else {
+                    showStatus("No data found in the Excel file", "error");
+                }
+            } catch (error) {
+                console.error("Error processing Excel file:", error);
+                showStatus("Error processing the Excel file", "error");
+            }
+        };
+
+        reader.onerror = function () {
+            console.error("Error reading file");
+            showStatus("Error reading the file. Please try again.", "error");
+        };
+
+        reader.readAsArrayBuffer(file);
+    }
+
+    function renderTable(data) {
+        const table = $("#excelTable");
+        table.empty();
+
+        const headers = Object.keys(data[0]);
+        let thead = "<thead><tr>";
+        headers.forEach(h => {
+            thead += `<th>${h}</th>`;
+        });
+        thead += "</tr></thead>";
+
+        let tbody = "<tbody>";
+        data.forEach(row => {
+            tbody += "<tr>";
+            headers.forEach(h => {
+                tbody += `<td>${row[h] || ''}</td>`;
+            });
+            tbody += "</tr>";
+        });
+        tbody += "</tbody>";
+
+        table.append(thead + tbody);
+    }
+
+    function showStatus(message, icon) {
+        Swal.fire({
+           text: message,
+           icon: icon
+        });
+    }
+
+    function postExcelData(file, reportName) {
+        $postBtn.prop('disabled', true);
+        $postBtn.html('<i class="fas fa-spinner fa-spin me-1"></i>Processing...');
+         
+        const formData = new FormData();
+        formData.append('excelFile', file);
+        formData.append('reportName', reportName);
+ 
+        $.ajax({
+            url: '/DataPost/ProcessExcelFile',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+ 
+                if (response.success) {
+                    showStatus(`Success: ${response.message}`, 'success');
+                } else {
+                    showStatus(`Error: ${response.message}`, 'error');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('AJAX Error:', error);
+                showStatus('Error uploading file. Please try again.', 'error');
+            },
+            complete: function() {
+                 
+                $postBtn.prop('disabled', false);
+                $postBtn.html('<i class="fas fa-paper-plane me-1"></i>Post Data');
+            }
+        });
+    }
+
+    $reportName.on('change',function(){
+        let reportName = $('#reportName option:selected').text();
+        $('#Heading').text(reportName)
+    })
+    
+    $downloadOption.on('click', function () {
+        let sheetName = $(this).text();
+        sheetName = `${reportNameFromQuery}-${sheetName}`;
+            $.ajax({
+            url: '/DataPost/DownloadExcelData',
+            type: 'POST',
+            data: JSON.stringify({ FileName: sheetName ,ReportName:reportNameFromQuery||$('#reportName option:selected').text()}),
+            contentType: 'application/json; charset=utf-8',
+            xhrFields: {
+                responseType: 'blob'
+            },
+            success: function (data, status, xhr) {
+                let blob = new Blob([data], { type: xhr.getResponseHeader("Content-Type") });
+                let link = document.createElement('a');
+                link.href = window.URL.createObjectURL(blob);
+
+                let fileName = `${sheetName}.xlsx`;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(link.href);
+            },
+            error: function (xhr, status, error) {
+                console.error("Download failed", error);
+            },
+            complete: function () {
+                $('#exportSpinner').addClass('d-none');
+                $downloadOption.prop('disabled', false);
+            }
+        });
+    });
+
+</script>
+  

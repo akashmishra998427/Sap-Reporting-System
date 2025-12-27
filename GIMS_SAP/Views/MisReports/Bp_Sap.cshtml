@@ -1,0 +1,23 @@
+﻿
+@{
+    ViewData["Title"] = "Bp_Sap";
+    Layout = "~/Views/Shared/_MasterLayout.cshtml";
+}
+
+@await Html.PartialAsync("~/Views/Shared/Reports/_MisReportdPartialView.cshtml")
+
+<script>
+    $('.lblReportname').text('BP In SAP Report');
+    if($('.lblReportname').text() == "BP In SAP Report")
+    {
+        $('#UserSign').hide();
+        $('#ObjType').hide();
+        $('#FromDate').hide();
+        $('#ToDate').hide();
+        $('#CardCode').hide();
+        $('#CardName').removeClass('d-none');
+    }
+</script>
+
+
+

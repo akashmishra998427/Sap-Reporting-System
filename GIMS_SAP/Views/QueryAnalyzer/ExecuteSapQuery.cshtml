@@ -1,0 +1,763 @@
+﻿ 
+    <style>
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+
+            .card:hover {
+                transform: translateY(-2px);
+            }
+
+        .card-header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            border: none;
+            padding: 1.25rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 25px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border: none;
+            border-radius: 25px;
+            color: #333;
+            padding: 10px 25px;
+            font-weight: 500;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: #667eea;
+                box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+            }
+
+        #txtQuery {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            background: #f8f9fa;
+        }
+
+        .alert {
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            color: #155724;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #fc466b 0%, #3f5efb 100%);
+            color: white;
+        }
+
+        .alert-info {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #0c5460;
+        }
+
+        /* Fixed Table Styling - Better Alignment */
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* DataTable wrapper fixes */
+        .dataTables_wrapper {
+            width: 100%;
+        }
+
+        .dataTables_scrollHead,
+        .dataTables_scrollBody {
+            width: 100% !important;
+        }
+
+        .dataTables_scrollHeadInner {
+            width: 100% !important;
+        }
+
+            .dataTables_scrollHeadInner table {
+                width: 100% !important;
+                margin: 0 !important;
+            }
+
+        /* Table styling with proper alignment */
+        #resultTable {
+            width: 100% !important;
+            margin: 0 !important;
+            border-collapse: separate !important;
+            border-spacing: 0;
+            font-size: 13px;
+        }
+
+            #resultTable thead th {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+                color: white !important;
+                font-weight: 600;
+                border: 1px solid rgba(255,255,255,0.2) !important;
+                padding: 12px 8px !important;
+                text-align: center !important;
+                vertical-align: middle !important;
+                white-space: nowrap;
+                position: relative;
+                min-width: 100px;
+                box-sizing: border-box;
+            }
+
+                #resultTable thead th:first-child {
+                    border-left: none !important;
+                }
+
+                #resultTable thead th:last-child {
+                    border-right: none !important;
+                }
+
+            #resultTable tbody td {
+                padding: 8px !important;
+                border: 1px solid #e9ecef !important;
+                vertical-align: middle;
+                word-wrap: break-word;
+                text-align: left;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                box-sizing: border-box;
+                min-width: 100px;
+            }
+
+            #resultTable tbody tr:hover {
+                background-color: #f8f9ff !important;
+            }
+
+            #resultTable tbody tr:nth-child(even) {
+                background-color: #fafbfc;
+            }
+
+                #resultTable tbody tr:nth-child(even):hover {
+                    background-color: #f0f2ff !important;
+                }
+
+        /* Column Resizing Handle */
+        .resize-handle {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 5px;
+            cursor: col-resize;
+            background: rgba(255,255,255,0.3);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            z-index: 10;
+        }
+
+        #resultTable th:hover .resize-handle {
+            opacity: 1;
+        }
+
+        /* NULL value styling */
+        .null-value {
+            color: #6c757d;
+            font-style: italic;
+            font-size: 0.9em;
+        }
+
+        /* Badge Styling */
+        .badge {
+            font-size: 0.9em;
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        }
+
+        /* Ensure proper scrolling without header misalignment */
+        .dataTables_scrollBody {
+            border-top: none !important;
+        }
+
+        /* Fix for table width consistency */
+        table.dataTable.no-footer {
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        /* Responsive improvements */
+        @@media (max-width: 768px) {
+            .table-responsive
+
+        {
+            font-size: 12px;
+        }
+
+        #resultTable thead th,
+        #resultTable tbody td {
+            padding: 6px 4px !important;
+            min-width: 80px;
+        }
+
+        }
+
+        /* Fix for column alignment issues */
+        .dataTables_scroll {
+            clear: both;
+        }
+
+        .dataTables_scrollHead table,
+        .dataTables_scrollBody table {
+            table-layout: fixed !important;
+        }
+
+        /* Prevent column width changes during hover */
+        #resultTable thead th,
+        #resultTable tbody td {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Loading spinner */
+        .spinner-border-sm {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        /* Better scrollbar */
+        .dataTables_scrollBody::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+
+        .dataTables_scrollBody::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .dataTables_scrollBody::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+
+            .dataTables_scrollBody::-webkit-scrollbar-thumb:hover {
+                background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+            }
+    </style>
+ 
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-play-circle me-2"></i>
+                            SAP Query Executor
+                        </h4>
+                        <small class="opacity-75">Execute SAP HANA queries and view results with enhanced table features</small>
+                    </div>
+                    <div class="card-body">
+                        <!-- Query Input Section -->
+                        <div class="mb-3">
+                            <label for="txtQuery" class="form-label fw-bold">
+                                <i class="fas fa-code me-2"></i>SAP Query:
+                            </label>
+                            <textarea id="txtQuery" class="form-control" rows="8"
+                                      placeholder="Enter your SAP HANA query here...&#10;&#10;Example:&#10;SELECT TOP 10 * FROM **DB**.TABLE_NAME&#10;WHERE CREATED_DATE >= '2024-01-01'">SELECT t0."CardCode", t1."ItmsGrpNam" FROM **DB**.OCRD t0
+left join **DB**.oitb t1 on t0."GroupCode" = t1."ItmsGrpCod"</textarea>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                <strong>Note:</strong> Use <code>**DB**</code> as placeholder for database name. Press <kbd>Ctrl+Enter</kbd> to execute quickly.
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="mb-3">
+                            <button id="btnExecute" class="btn btn-primary me-2">
+                                <span id="btnSpinner" class="spinner-border spinner-border-sm me-2 d-none" role="status"></span>
+                                <i class="fas fa-play me-2"></i>Execute Query
+                            </button>
+                            <button id="btnClear" class="btn btn-secondary me-2">
+                                <i class="fas fa-eraser me-2"></i>Clear
+                            </button>
+                            <button id="btnExport" class="btn btn-outline-primary">
+                                <i class="fas fa-download me-2"></i>Export CSV
+                            </button>
+                        </div>
+
+                        <!-- Status Messages -->
+                        <div id="statusContainer">
+                            <div id="successMsg" class="alert alert-success d-none" role="alert">
+                                <i class="fas fa-check-circle me-2"></i>
+                                <span></span>
+                            </div>
+                            <div id="errorMsg" class="alert alert-danger d-none" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <span></span>
+                            </div>
+                            <div id="infoMsg" class="alert alert-info d-none" role="alert">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div id="resultsCard" class="card shadow-lg rounded-3 d-none">
+                    <div class="card-header bg-gradient-primary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-table me-2"></i> Query Results
+                        </h5>
+                        <span id="recordCount" class="badge bg-light text-dark"></span>
+                    </div>
+                    <div class="card-body p-0">
+                    <div class="table-container">
+                        <table style="max-height:645px;"
+                               class="table table-bordered table-striped custom-table datatable w-100 dataTable"
+                               id="resultTable">
+                            <thead class="bg-light">
+                                <tr id="tableHeaders" class="font_SIZE"></tr>
+                            </thead>
+                            <tbody id="tableBody" class="font_SIZE"></tbody>
+                            <tfoot id="tableFooter" style="border:none"></tfoot>
+                        </table>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    $(document).ready(function () {
+        let currentDataTable = null;
+
+        $("#btnClear").click(function () {
+            $("#txtQuery").val("");
+            clearMessages();
+            hideResults();
+        });
+
+        $("#btnExecute").click(function () {
+            executeQuery();
+        });
+
+        $("#txtQuery").keydown(function (e) {
+            if (e.ctrlKey && e.keyCode === 13) {
+                executeQuery();
+            }
+        });
+
+        $("#btnExport").click(function () {
+            exportToCSV();
+        });
+
+        function executeQuery() {
+            var query = $("#txtQuery").val().trim();
+            const PayLoad = { Query: query };
+            DatatablePopulation('/QueryAnalyzer/ExecuteSap_Query', 'resultTable', '', PayLoad, 'POST');
+        }
+
+        function DatatablePopulation(ApiUrlMaster, tableid, AuthToken, PayLoad, Method) {
+            var ID = $(`#${tableid}`);
+            $.ajax({
+                url: ApiUrlMaster,
+                method: Method,
+                dataType: "json",
+                contentType: "application/json",
+                data: JSON.stringify(PayLoad),
+                headers: { "Authorization": `Bearer ${AuthToken}` },
+                    success: function (response) {
+        if ($.fn.DataTable.isDataTable(ID)) {
+            ID.DataTable().destroy();
+        }
+        $("#tableHeaders").empty();
+        $("#tableBody").empty();
+
+        // ✅ Handle backend errors
+        if (!response.success) {
+            showError(response.error || "Unknown error occurred.");
+            return;
+        }
+
+        let rows = response.data || [];
+        if (rows.length === 0) {
+            $("#tableBody").append('<tr><td colspan="100%" class="text-center">No data available</td></tr>');
+            return;
+        }
+
+        // ✅ Create headers
+        let headers = Object.keys(rows[0]);
+        headers.forEach(header => {
+            $("#tableHeaders").append(`<th>${header.replace(/\s+/g, ' ').trim()}</th>`);
+        });
+
+        // ✅ Append data rows
+        rows.forEach(item => {
+            let row = `<tr class="rowHeight">`;
+            headers.forEach(header => {
+                let cellData = item[header] ?? '';
+                row += `<td>${cellData}</td>`;
+            });
+            row += `</tr>`;
+            $("#tableBody").append(row);
+        });
+
+        // ✅ Initialize DataTable and save reference
+        currentDataTable = ID.DataTable({
+            paging: false,
+            searching: true,
+            ordering: true,
+            scrollCollapse: false,
+            scrollY: "500px",
+            info: true,
+            autoWidth: true,
+            fixedHeader: true,
+        });
+
+        // ✅ Show results card (was hidden)
+        $("#resultsCard").removeClass("d-none");
+
+        // ✅ Show success message
+        showSuccess(`Query executed successfully. ${response.rowCount} rows returned.`);
+    },
+
+
+                error: function (xhr, status, error) {
+                    console.error("Error fetching data:", error);
+                    $("#tableBody").empty();
+                    $("#tableBody").append('<tr><td colspan="100%" class="text-center">No data available</td></tr>');
+                }
+            });
+        }
+
+        function exportToCSV() {
+            if (!currentDataTable) {
+                showError("No data to export.");
+                return;
+            }
+
+            try {
+                const data = currentDataTable.data().toArray();
+                const columns = currentDataTable.columns().header().toArray().map(th => $(th).text().trim());
+
+                let csvContent = columns.join(',') + '\n';
+                data.forEach(row => {
+                    const rowData = columns.map(col => {
+                        let value = row[col] || '';
+                        if (value.toString().includes(',') || value.toString().includes('"')) {
+                            value = '"' + value.toString().replace(/"/g, '""') + '"';
+                        }
+                        return value;
+                    });
+                    csvContent += rowData.join(',') + '\n';
+                });
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const fileName = `sap_query_results_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.csv`;
+
+                link.href = URL.createObjectURL(blob);
+                link.download = fileName;
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                showSuccess("Data exported successfully!");
+            } catch (error) {
+                showError("Error exporting data: " + error.message);
+            }
+        }
+
+        function showSuccess(message) {
+            clearMessages();
+            $("#successMsg span").text(message);
+            $("#successMsg").removeClass("d-none");
+        }
+
+        function showError(message) {
+            clearMessages();
+            const formattedMessage = message.replace(/\n/g, '<br>').replace(/\t/g, '&nbsp;&nbsp;&nbsp;&nbsp;');
+            $("#errorMsg span").html('<strong>Error:</strong><br>' + formattedMessage);
+            $("#errorMsg").removeClass("d-none");
+
+            $('html, body').animate({
+                scrollTop: $("#errorMsg").offset().top - 100
+            }, 300);
+        }
+
+        function clearMessages() {
+            $("#successMsg, #errorMsg, #infoMsg").addClass("d-none");
+        }
+
+        function hideResults() {
+            $("#resultsCard").addClass("d-none");
+            if (currentDataTable) {
+                currentDataTable.destroy();
+                $("#resultTable").empty();
+                currentDataTable = null;
+            }
+        }
+
+    });
+</script>
+
+   @*  <script>
+        $(document).ready(function() {
+            let currentDataTable = null;
+            let isResizing = false;
+            let startX = 0;
+            let startWidth = 0;
+            let currentColumn = null;
+
+             
+
+            // Initialize with sample data
+            setTimeout(() => {
+                displayResults(sampleData);
+                showSuccess(`Query executed successfully. ${sampleData.length} rows returned.`);
+            }, 500);
+
+            $("#btnClear").click(function() {
+                $("#txtQuery").val("");
+                clearMessages();
+                hideResults();
+            });
+
+            $("#btnExecute").click(function() {
+                executeQuery();
+            });
+
+            $("#txtQuery").keydown(function(e) {
+                if (e.ctrlKey && e.keyCode === 13) {
+                    executeQuery();
+                }
+            });
+
+            $("#btnExport").click(function() {
+                exportToCSV();
+            });
+
+            function executeQuery() {
+                var query = $("#txtQuery").val().trim();
+
+                const PayLoad = {
+                    Query:query
+                }
+                DatatablePopulation('/QueryAnalyzer/ExecuteSap_Query','resultTable','',PayLoad,'POST')
+            }
+
+        function DatatablePopulation(ApiUrlMaster, tableid, AuthToken, PayLoad, Method) {
+            var ID = $(`#${tableid}`);
+            let URL = ApiUrlMaster;
+            $.ajax({
+                url: URL,
+                method: Method,
+                dataType: "json",
+                contentType: "application/json",
+                data: JSON.stringify(PayLoad),
+                headers: { "Authorization": `Bearer ${AuthToken}` },
+                success: function (data) {
+                    if ($.fn.DataTable.isDataTable(ID)) {
+                        ID.DataTable().destroy();
+                    }
+                    $("#tableHeaders").empty();
+                    $("#tableBody").empty();
+                    if (!data || data.length === 0) {
+                        $("#tableBody").append('<tr><td colspan="100%" class="text-center">No data available</td></tr>');
+                    }
+                    let headers = Object.keys(data[0]);
+                    headers.forEach(header => {
+                        $("#tableHeaders").append(`<th>${header.replace(/\s+/g, ' ').trim()}</th>`);
+                    });
+                    data.forEach(item => {
+                        let row = `<tr class="rowHeight">`;
+                        headers.forEach(header => {
+                            let cellData = item[header] !== null && item[header] !== undefined ? item[header] : '';
+                            row += `<td>${cellData}</td>`;
+                        });
+                        row += `</tr>`;
+                        $("#tableBody").append(row);
+                    });
+
+                    var table = ID.DataTable({
+                        paging: false,
+                        searching: true,
+                        ordering: true,
+                        scrollCollapse: false,
+                        scrollY: "500px",
+                        info: true,
+                        autoWidth: true,
+                        fixedHeader: true,
+                    });
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error fetching data:", error);
+                    $("#tableBody").empty();
+                    $("#tableBody").append('<tr><td colspan="100%" class="text-center">No data available</td></tr>');
+                }
+            });
+
+            function handleMouseMove(e) {
+                if (!isResizing || !currentColumn) return;
+
+                const diff = e.pageX - startX;
+                const newWidth = Math.max(80, startWidth + diff);
+
+                // Get column index
+                const columnIndex = currentColumn.index();
+
+                // Update both header and body column widths
+                const headerTable = $('.dataTables_scrollHead table');
+                const bodyTable = $('.dataTables_scrollBody table');
+
+                headerTable.find(`th:eq(${columnIndex})`).outerWidth(newWidth);
+                bodyTable.find(`td:nth-child(${columnIndex + 1})`).outerWidth(newWidth);
+
+                // Update DataTable column width
+                if (currentDataTable) {
+                    currentDataTable.columns.adjust();
+                }
+            }
+
+            function handleMouseUp() {
+                if (!isResizing) return;
+
+                isResizing = false;
+                currentColumn = null;
+                $('body').removeClass('col-resize').css('user-select', '');
+                $(document).off('mousemove.columnResize mouseup.columnResize');
+
+                // Realign headers after resize
+                alignHeaders();
+            }
+
+            function exportToCSV() {
+                if (!currentDataTable) {
+                    showError("No data to export.");
+                    return;
+                }
+
+                try {
+                    const data = currentDataTable.data().toArray();
+                    const columns = currentDataTable.columns().header().toArray().map(th => $(th).text().trim());
+
+                    let csvContent = columns.join(',') + '\n';
+
+                    data.forEach(row => {
+                        const rowData = columns.map(col => {
+                            let value = row[col] || '';
+                            // Handle commas and quotes in data
+                            if (value.toString().includes(',') || value.toString().includes('"')) {
+                                value = '"' + value.toString().replace(/"/g, '""') + '"';
+                            }
+                            return value;
+                        });
+                        csvContent += rowData.join(',') + '\n';
+                    });
+
+                    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                    const link = document.createElement('a');
+                    const fileName = `sap_query_results_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.csv`;
+
+                    link.href = URL.createObjectURL(blob);
+                    link.download = fileName;
+                    link.style.display = 'none';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    showSuccess("Data exported successfully!");
+                } catch (error) {
+                    showError("Error exporting data: " + error.message);
+                }
+            }
+
+            function setLoadingState(loading) {
+                if (loading) {
+                    $("#btnExecute").prop("disabled", true);
+                    $("#btnSpinner").removeClass("d-none");
+                    $("#btnExecute").html('<span id="btnSpinner" class="spinner-border spinner-border-sm me-2" role="status"></span><i class="fas fa-clock me-2"></i>Executing...');
+                } else {
+                    $("#btnExecute").prop("disabled", false);
+                    $("#btnSpinner").addClass("d-none");
+                    $("#btnExecute").html('<i class="fas fa-play me-2"></i>Execute Query');
+                }
+            }
+
+            function showSuccess(message) {
+                clearMessages();
+                $("#successMsg span").text(message);
+                $("#successMsg").removeClass("d-none");
+            }
+
+            function showError(message) {
+                clearMessages();
+                const formattedMessage = message.replace(/\n/g, '<br>').replace(/\t/g, '&nbsp;&nbsp;&nbsp;&nbsp;');
+                $("#errorMsg span").html('<strong>Error:</strong><br>' + formattedMessage);
+                $("#errorMsg").removeClass("d-none");
+
+                $('html, body').animate({
+                    scrollTop: $("#errorMsg").offset().top - 100
+                }, 300);
+            }
+
+            function showInfo(message) {
+                clearMessages();
+                $("#infoMsg span").text(message);
+                $("#infoMsg").removeClass("d-none");
+            }
+
+            function clearMessages() {
+                $("#successMsg, #errorMsg, #infoMsg").addClass("d-none");
+            }
+
+            function hideResults() {
+                $("#resultsCard").addClass("d-none");
+                if (currentDataTable) {
+                    currentDataTable.destroy();
+                    $("#resultTable").empty();
+                    currentDataTable = null;
+                }
+            }
+
+            // Handle window resize to maintain alignment
+            $(window).resize(function() {
+                if (currentDataTable) {
+                    currentDataTable.columns.adjust();
+                    alignHeaders();
+                }
+            });
+        })
+    </script> *@
+ 
+ 
